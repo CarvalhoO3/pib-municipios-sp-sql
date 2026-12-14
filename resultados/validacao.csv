@@ -1,0 +1,13 @@
+﻿regra,resultado,ok
+645 municípios de SP em todos os anos,de 645 a 645 por ano,True
+"sem linha repetida (município, ano)",0 repetidas,True
+PIB preenchido em todos os municípios e anos,0 vazios,True
+PIB maior que zero,0 com zero ou negativo,True
+valor adicionado por setor existe até 2021,anos com setor: 2010 a 2021,True
+valor adicionado + impostos = PIB,maior diferença: 1 mil R$,True
+4 setores somam o valor adicionado total,maior diferença: 2 mil R$,True
+soma dos municípios = PIB do estado (cada ano),maior diferença: 22 mil R$,True
+20 municípios na RM de Campinas (IBGE 2025),"20 na planilha, 20 achados na base",True
+população do Censo 2010 para os 645 municípios,645 com valor; soma 41.262.199 x estado 41.262.199,True
+população do Censo 2022 para os 645 municípios,645 com valor; soma 44.411.238 x estado 44.411.238,True
+empates de PIB no mesmo ano (informativo),"3 empates, 0 na RMC",True

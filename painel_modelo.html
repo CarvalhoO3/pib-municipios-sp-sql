@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PIB dos municípios de SP: onde está a riqueza da região de Campinas | Luan Carvalho</title>
+<meta name="description" content="Painel com o PIB dos 645 municípios de São Paulo de $ano_ini a $ano_fim (IBGE): ranking, concentração na Região Metropolitana de Campinas, crescimento e setores.">
+<meta name="theme-color" content="#ECEEE9">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='16' width='6' height='12' fill='%2318202D'/%3E%3Crect x='13' y='9' width='6' height='19' fill='%23F2C230'/%3E%3Crect x='22' y='4' width='6' height='24' fill='%2318202D'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..800&display=swap">
+<style>
+/* Mesma família visual do portfólio (carvalhoo3.github.io): papel frio, tinta grafite,
+   cobalto para ação e marca-texto amarelo só no dado que importa.
+   Detalhe próprio deste painel: a régua dupla "PIB x moradores" da RMC. */
+:root {
+  --papel: #ECEEE9;
+  --papel-2: #E1E5DE;
+  --folha: #F7F8F5;
+  --tinta: #18202D;
+  --grafite: #475163;
+  --linha: rgba(24, 32, 45, 0.16);
+  --linha-forte: rgba(24, 32, 45, 0.32);
+  --cobalto: #2B45D8;
+  --cobalto-escuro: #1F34AE;
+  --marca-texto: #F2C230;
+  --abaixo: #7D8696;
+
+  --fonte: "Schibsted Grotesk", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --texto: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+  --pequeno: 0.875rem;
+  --mini: 0.8125rem;
+  --titulo: clamp(1.75rem, 1.3rem + 2vw, 2.75rem);
+  --display: clamp(2.25rem, 1.4rem + 3.6vw, 4.25rem);
+  --numero: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
+
+  --margem: clamp(1rem, 0.5rem + 2.6vw, 3rem);
+  --largura: 78rem;
+  --espaco-secao: clamp(3.5rem, 2.5rem + 4vw, 6.5rem);
+  --raio: 6px;
+
+  --saida: cubic-bezier(0.16, 1, 0.3, 1);
+  --rapido: 180ms;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 4.5rem; }
+body {
+  margin: 0; background: var(--papel); color: var(--tinta);
+  font-family: var(--fonte); font-size: var(--texto); line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+/* números tabulares só onde os valores se alinham (nesta fonte a pontuação também fica larga) */
+td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+::selection { background: var(--marca-texto); color: var(--tinta); }
+a { color: var(--cobalto); text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+a:hover { color: var(--cobalto-escuro); text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--cobalto); outline-offset: 3px; border-radius: 2px; }
+h1, h2, h3 { margin: 0; line-height: 1.08; font-weight: 750; letter-spacing: -0.025em; text-wrap: balance; }
+p { margin: 0 0 1em; max-width: 64ch; text-wrap: pretty; }
+.pular { position: absolute; left: 1rem; top: -4rem; z-index: 30; background: var(--tinta); color: var(--papel); padding: 0.75rem 1rem; text-decoration: none; }
+.pular:focus { top: 1rem; color: var(--papel); }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Cabeçalho */
+.cabecalho {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+  padding: 0.4rem var(--margem);
+  background: color-mix(in srgb, var(--papel) 86%, transparent);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--linha);
+}
+.marca { display: inline-flex; align-items: center; gap: 0.55rem; min-height: 44px; color: var(--tinta); text-decoration: none; font-weight: 700; white-space: nowrap; }
+.marca:hover { color: var(--tinta); }
+.marca small { font-size: 1em; font-weight: 500; color: var(--grafite); }
+.cabecalho nav ul { display: flex; margin: 0; padding: 0; list-style: none; }
+.cabecalho nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.7rem; color: var(--tinta); text-decoration: none; font-size: var(--pequeno); font-weight: 550; }
+.cabecalho nav a:hover { color: var(--cobalto); text-decoration: underline; }
+.nav-secao { display: none; }
+@media (min-width: 52rem) { .nav-secao { display: list-item; } }
+@media (max-width: 24rem) { .marca small { display: none; } }
+
+.miolo { max-width: var(--largura); margin: 0 auto; padding: 0 var(--margem); }
+
+/* Topo */
+.topo { padding: clamp(2rem, 1.5rem + 3vw, 4rem) 0 0; }
+.sobrelinha { margin: 0 0 0.9rem; font-size: var(--pequeno); font-weight: 600; color: var(--grafite); }
+.topo h1 { font-size: var(--display); letter-spacing: -0.045em; line-height: 0.98; max-width: 20ch; margin-bottom: 1.1rem; }
+.lide { font-size: clamp(1.0625rem, 0.95rem + 0.6vw, 1.3125rem); line-height: 1.45; max-width: 52ch; }
+.grifo {
+  background: linear-gradient(transparent 58%, var(--marca-texto) 58%, var(--marca-texto) 92%, transparent 92%);
+  padding: 0 0.06em; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+
+/* Assinatura: de cada 100 reclamações */
+.cem { margin: 2.25rem 0 0; padding: clamp(1.25rem, 1rem + 1.5vw, 2rem); background: var(--folha); border: 1px solid var(--linha); border-radius: var(--raio); }
+.cem h2 { font-size: clamp(1.125rem, 1rem + 0.6vw, 1.5rem); letter-spacing: -0.02em; margin-bottom: 1.1rem; }
+.faixa { display: flex; gap: 2px; height: 3.25rem; border-radius: 4px; overflow: hidden; transform-origin: left; animation: crescer 900ms var(--saida) both; }
+.faixa > span { display: block; height: 100%; }
+.p-resolveu { background: var(--marca-texto); }
+.p-nao { background: var(--tinta); }
+.p-silencio { background: repeating-linear-gradient(135deg, var(--papel-2) 0 6px, #C5CBC0 6px 8px); box-shadow: inset 0 0 0 1px var(--linha); }
+@keyframes crescer { from { transform: scaleX(0); } to { transform: none; } }
+.faixa-legenda { display: grid; gap: 0.75rem 1.5rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+.faixa-legenda li { display: grid; grid-template-columns: 0.9rem 1fr; gap: 0.6rem; align-items: start; font-size: var(--pequeno); color: var(--grafite); line-height: 1.4; }
+.faixa-legenda i { width: 0.9rem; height: 0.9rem; border-radius: 2px; margin-top: 0.35rem; }
+.faixa-legenda b { display: block; font-size: 1.375rem; color: var(--tinta); letter-spacing: -0.02em; line-height: 1.15; }
+.cem-nota { margin: 1.1rem 0 0; padding-top: 1rem; border-top: 1px solid var(--linha); font-size: var(--pequeno); color: var(--grafite); max-width: none; }
+.cem-nota strong { color: var(--tinta); }
+@media (min-width: 40rem) { .faixa-legenda { grid-template-columns: repeat(3, 1fr); } }
+
+/* Indicadores */
+.indicadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.5rem), 1fr)); margin: 2rem 0 0; padding: 0; list-style: none; border-top: 1px solid var(--linha); }
+.indicadores li { display: grid; gap: 0.3rem; align-content: start; padding: 1.25rem 1.25rem 1.25rem 0; border-bottom: 1px solid var(--linha); }
+.ind-rotulo { font-size: var(--pequeno); font-weight: 600; color: var(--grafite); }
+.ind-valor { font-size: var(--numero); font-weight: 750; letter-spacing: -0.04em; line-height: 1; }
+.ind-valor small { font-size: 0.5em; letter-spacing: 0; font-weight: 600; margin-left: 0.15em; }
+.ind-contexto { font-size: var(--mini); color: var(--grafite); line-height: 1.45; max-width: 28ch; }
+
+/* Seções: pergunta e resposta à esquerda, a prova à direita */
+.secao { display: grid; gap: 1.25rem 2.5rem; padding-top: var(--espaco-secao); }
+.secao-cabeca .num { display: block; font-size: var(--pequeno); font-weight: 700; color: var(--cobalto); margin-bottom: 0.5rem; }
+.secao-cabeca h2 { font-size: var(--titulo); margin-bottom: 0.9rem; }
+.resposta { font-size: 1.0625rem; line-height: 1.5; max-width: 38ch; }
+.secao-cabeca .apoio { font-size: var(--pequeno); color: var(--grafite); max-width: 40ch; }
+@media (min-width: 62rem) {
+  .secao { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+  .secao-cabeca { position: sticky; top: 5rem; align-self: start; }
+}
+
+.painel { background: var(--folha); border: 1px solid var(--linha); border-radius: var(--raio); padding: clamp(1rem, 0.75rem + 1vw, 1.5rem); min-width: 0; }
+.painel-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1rem; margin-bottom: 1rem; }
+.painel-titulo { margin: 0 0 0.75rem; font-size: var(--pequeno); font-weight: 650; max-width: none; }
+.painel-titulo span { display: block; font-weight: 450; color: var(--grafite); }
+
+/* Controles */
+.alternar { display: inline-flex; flex-wrap: wrap; gap: 0.35rem; margin: 0; padding: 0; border: 0; min-width: 0; }
+.alternar legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.chip {
+  min-height: 44px; padding: 0 0.75rem; border-radius: 999px;
+  border: 1.5px solid color-mix(in srgb, var(--tinta) 40%, transparent); background: transparent; color: var(--tinta);
+  font: inherit; font-size: var(--mini); font-weight: 600; cursor: pointer;
+  transition: background-color var(--rapido) var(--saida), color var(--rapido) var(--saida), transform var(--rapido) var(--saida), border-color var(--rapido);
+}
+.chip:hover { border-color: var(--tinta); }
+.chip:active { transform: scale(0.97); }
+.chip[aria-pressed="true"] { background: var(--tinta); border-color: var(--tinta); color: var(--papel); }
+.opcao { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; font-size: var(--mini); color: var(--grafite); cursor: pointer; }
+.opcao input { width: 1.1rem; height: 1.1rem; accent-color: var(--cobalto); margin: 0; }
+.campo { display: grid; gap: 0.35rem; min-width: 0; }
+.campo label, .campo-rotulo { font-size: var(--mini); font-weight: 650; color: var(--grafite); }
+select, input[type="search"] {
+  min-height: 44px; width: 100%; padding: 0 0.85rem;
+  font: inherit; font-size: 0.9375rem; color: var(--tinta);
+  background: var(--papel); border: 1.5px solid var(--linha-forte); border-radius: var(--raio);
+  transition: border-color var(--rapido);
+}
+select:hover, input[type="search"]:hover { border-color: var(--tinta); }
+
+/* Barras horizontais em HTML: crescem do zero e mudam de tamanho ao trocar a medida */
+.barras { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+.barra {
+  display: grid; grid-template-columns: minmax(0, 1fr) 4.5rem; gap: 0.15rem 0.75rem; align-items: center;
+  width: 100%; padding: 0.4rem 0.5rem; border: 0; border-radius: 4px; background: transparent;
+  font: inherit; color: inherit; text-align: left;
+  transition: background-color var(--rapido);
+}
+button.barra { cursor: pointer; }
+.barra:hover, .barra.ativa { background: var(--papel-2); }
+.barra.ativa .barra-nome { font-weight: 700; }
+.barra-nome { grid-column: 1 / -1; font-size: var(--mini); line-height: 1.3; }
+.barra-trilho { position: relative; height: 0.85rem; }
+.barra-cheia { position: absolute; inset: 0 auto 0 0; width: 100%; border-radius: 0 3px 3px 0; background: var(--cobalto); transform-origin: left; transition: transform 520ms var(--saida), background-color var(--rapido); }
+.barra-cheia.abaixo { background: var(--abaixo); }
+.barra-cheia.marcada { background: var(--marca-texto); box-shadow: inset 0 0 0 1.5px var(--tinta); }
+.barra-media { position: absolute; top: -0.3rem; bottom: -0.3rem; width: 0; border-left: 2px dashed var(--tinta); }
+.barra-valor { font-size: var(--pequeno); font-weight: 700; text-align: right; white-space: nowrap; }
+@media (min-width: 40rem) {
+  .barras.largas .barra { grid-template-columns: minmax(10rem, 16rem) minmax(0, 1fr) 4.5rem; }
+  .barras.largas .barra-nome { grid-column: auto; text-align: right; }
+}
+.legenda-media { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; margin: 1rem 0 0; font-size: var(--mini); color: var(--grafite); }
+.legenda-media span { display: inline-flex; align-items: center; gap: 0.45rem; }
+.legenda-media i { display: inline-block; width: 0.9rem; height: 0.7rem; border-radius: 2px; }
+.legenda-media i.tracejado { width: 0; height: 1rem; border-left: 2px dashed var(--tinta); border-radius: 0; }
+
+/* Colunas verticais (dias de resposta, meses) */
+.colunas { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px; align-items: end; height: 15rem; margin: 0; padding: 1.5rem 0 0; list-style: none; border-bottom: 1px solid var(--linha-forte); }
+.coluna { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; border-radius: 3px 3px 0 0; }
+.coluna:hover .coluna-cheia, .coluna:focus-visible .coluna-cheia { filter: brightness(1.2); }
+.coluna-cheia { width: 100%; height: 100%; background: var(--cobalto); border-radius: 3px 3px 0 0; transform-origin: bottom; transition: transform 520ms var(--saida); }
+.coluna-cheia.fora { background: var(--abaixo); }
+.coluna-valor { position: absolute; left: 50%; transform: translateX(-50%); font-size: 0.6875rem; font-weight: 700; white-space: nowrap; }
+.coluna-valor.esconde-celular { display: none; }
+@media (min-width: 40rem) { .coluna-valor.esconde-celular { display: block; } }
+.eixo { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px; margin: 0.35rem 0 0; padding: 0; list-style: none; font-size: 0.6875rem; color: var(--grafite); text-align: center; line-height: 1.2; white-space: pre-line; }
+.eixo-titulo { margin: 0.5rem 0 0; font-size: var(--mini); color: var(--grafite); text-align: center; max-width: none; }
+
+/* Dica flutuante */
+.dica {
+  position: fixed; z-index: 40; left: 0; top: 0; pointer-events: none; max-width: min(18rem, calc(100vw - 2rem));
+  padding: 0.6rem 0.75rem; border-radius: var(--raio); background: var(--tinta); color: var(--papel);
+  font-size: var(--mini); line-height: 1.45; box-shadow: 0 8px 24px rgba(24, 32, 45, 0.22);
+  opacity: 0; transition: opacity 120ms;
+}
+.dica.visivel { opacity: 1; }
+.dica b { display: block; font-size: var(--pequeno); margin-bottom: 0.15rem; }
+
+/* Comparador */
+.comparar-controles { display: grid; gap: 0.75rem; margin-bottom: 1.25rem; }
+@media (min-width: 44rem) { .comparar-controles { grid-template-columns: 2fr 1fr; align-items: end; } }
+.cartoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.25rem), 1fr)); gap: 0.5rem; margin: 0 0 0.75rem; padding: 0; list-style: none; }
+.cartoes li { padding: 0.85rem 0.9rem; background: var(--papel); border-radius: 4px; }
+@media (min-width: 75rem) { .cartoes { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (max-width: 30rem) { .cartoes { grid-template-columns: 1fr 1fr; } .cartoes li:first-child { grid-column: 1 / -1; } }
+.c-rotulo { display: block; font-size: var(--mini); color: var(--grafite); line-height: 1.3; }
+.c-valor { display: block; font-size: 1.5rem; font-weight: 750; letter-spacing: -0.03em; line-height: 1.2; margin: 0.2rem 0; }
+.c-geral { display: block; font-size: 0.75rem; color: var(--grafite); line-height: 1.4; }
+.sinal { font-weight: 700; color: var(--tinta); }
+.ranking { font-size: var(--pequeno); color: var(--grafite); margin: 0 0 1rem; max-width: none; }
+.ranking strong { color: var(--tinta); }
+
+/* Tabelas: cabeçalho fixo, números à direita, rolagem própria */
+.tabela-rolagem { overflow: auto; max-height: 34rem; border: 1px solid var(--linha); border-radius: 4px; background: var(--folha); }
+table { width: 100%; border-collapse: collapse; font-size: var(--mini); }
+thead th { position: sticky; top: 0; z-index: 1; background: var(--papel-2); text-align: left; font-weight: 650; color: var(--grafite); line-height: 1.25; padding: 0; border-bottom: 1px solid var(--linha-forte); }
+th button { display: flex; align-items: center; gap: 0.3rem; width: 100%; min-height: 44px; padding: 0.35rem 0.55rem; text-align: inherit; border: 0; background: transparent; font: inherit; color: inherit; cursor: pointer; }
+th button:hover, th[aria-sort] button { color: var(--tinta); }
+th .seta { display: inline-block; width: 0.8em; font-size: 0.8em; }
+th.num, td.num { text-align: right; }
+th.num button { justify-content: flex-end; }
+td { padding: 0.5rem 0.55rem; border-bottom: 1px solid var(--linha); vertical-align: middle; }
+tbody tr:hover { background: var(--papel); }
+td.nome { min-width: 9rem; }
+td.mini-barra { min-width: 6.5rem; font-weight: 650; }
+.trilho { position: relative; display: block; height: 0.5rem; margin-top: 0.3rem; background: var(--papel-2); border-radius: 2px; }
+.trilho > span { position: absolute; inset: 0 auto 0 0; border-radius: 2px; background: var(--cobalto); }
+.trilho > span.abaixo { background: var(--abaixo); }
+.trilho > i { position: absolute; top: -3px; bottom: -3px; border-left: 2px solid var(--tinta); }
+.vazio { padding: 1.5rem 0.75rem; text-align: center; color: var(--grafite); }
+.nota-tabela { margin: 0.75rem 0 0; font-size: 0.75rem; color: var(--grafite); max-width: none; }
+details.ver-tabela { margin-top: 1.25rem; border-top: 1px solid var(--linha); }
+details.ver-tabela summary { display: flex; align-items: center; min-height: 44px; font-size: var(--pequeno); font-weight: 600; color: var(--cobalto); cursor: pointer; }
+details.ver-tabela summary:hover { text-decoration: underline; }
+
+/* Imagens de reserva: aparecem só sem JavaScript */
+.reserva-img { display: block; width: 100%; height: auto; border-radius: 4px; outline: 1px solid rgba(0, 0, 0, 0.1); outline-offset: -1px; }
+.com-js .reserva-img { display: none; }
+
+/* Como foi feito */
+.feito { display: grid; margin: 0; }
+.feito > div { display: grid; gap: 0.2rem 2rem; padding: 1rem 0; border-top: 1px solid var(--linha); }
+.feito > div:last-child { border-bottom: 1px solid var(--linha); }
+.feito dt { font-weight: 700; }
+.feito dd { margin: 0; color: var(--grafite); }
+@media (min-width: 40rem) { .feito > div { grid-template-columns: 9rem 1fr; } }
+.acoes { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.5rem; }
+.botao {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 1.15rem;
+  border: 1.5px solid var(--tinta); border-radius: 999px; color: var(--tinta); background: transparent;
+  font-weight: 600; font-size: var(--pequeno); text-decoration: none;
+  transition: background-color var(--rapido) var(--saida), color var(--rapido) var(--saida), transform var(--rapido) var(--saida);
+}
+.botao:hover { background: var(--tinta); color: var(--papel); text-decoration: none; }
+.botao:active { transform: scale(0.97); }
+.botao-principal { background: var(--cobalto); border-color: var(--cobalto); color: #fff; }
+.botao-principal:hover { background: var(--cobalto-escuro); border-color: var(--cobalto-escuro); color: #fff; }
+
+.rodape { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1.5rem; margin-top: var(--espaco-secao); padding: 1.5rem 0 2rem; border-top: 1px solid var(--linha); color: var(--grafite); font-size: var(--mini); }
+.rodape p { margin: 0; max-width: 70ch; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }
+}
+@media print {
+  .cabecalho, .alternar, .comparar-controles, .acoes { display: none; }
+  .tabela-rolagem { max-height: none; overflow: visible; }
+}
+
+/* ---------- Próprio deste painel ---------- */
+/* Assinatura: régua dupla. Mesma ordem de municípios nas duas faixas; os dois
+   maiores em marca-texto. Paulínia encolhe de uma faixa para a outra. */
+.regua { margin: 2.25rem 0 0; padding: clamp(1.25rem, 1rem + 1.5vw, 2rem); background: var(--folha); border: 1px solid var(--linha); border-radius: var(--raio); }
+.regua h2 { font-size: clamp(1.125rem, 1rem + 0.6vw, 1.5rem); letter-spacing: -0.02em; margin-bottom: 1.25rem; }
+.tira-linha { display: grid; gap: 0.4rem; margin-bottom: 1rem; }
+.tira-rotulo { display: flex; justify-content: space-between; gap: 1rem; font-size: var(--pequeno); font-weight: 650; }
+.tira-rotulo span { font-weight: 450; color: var(--grafite); }
+.tira { display: flex; gap: 2px; height: 3rem; border-radius: 4px; overflow: hidden; transform-origin: left; animation: crescer 900ms var(--saida) both; }
+.tira + .tira { animation-delay: 120ms; }
+.tira > span { position: relative; display: block; min-width: 2px; height: 100%; background: #B9C3EE; outline: none; }
+.tira > span:nth-child(even) { background: #9DABE8; }
+.tira > span.top { background: var(--marca-texto); }
+.tira > span:hover, .tira > span:focus-visible { filter: brightness(0.88); box-shadow: inset 0 0 0 2px var(--tinta); }
+.tira > span b { position: absolute; left: 0.5rem; top: 50%; transform: translateY(-50%); font-size: var(--mini); font-weight: 700; white-space: nowrap; pointer-events: none; }
+.regua-legenda { display: grid; gap: 0.75rem 1.5rem; margin: 1.1rem 0 0; padding: 1rem 0 0; list-style: none; border-top: 1px solid var(--linha); }
+.regua-legenda li { font-size: var(--pequeno); color: var(--grafite); line-height: 1.4; }
+.regua-legenda b { display: block; font-size: 1.375rem; color: var(--tinta); letter-spacing: -0.02em; line-height: 1.15; }
+@media (min-width: 40rem) { .regua-legenda { grid-template-columns: repeat(3, 1fr); } }
+
+/* Controles do ranking */
+.ranking-controles { display: grid; gap: 0.75rem 1rem; margin-bottom: 1.25rem; }
+@media (min-width: 44rem) { .ranking-controles { grid-template-columns: 9rem auto minmax(12rem, 1fr); align-items: end; } }
+.campo .alternar { min-height: 44px; }
+.resumo-filtro { margin: 0 0 0.75rem; font-size: var(--pequeno); color: var(--grafite); max-width: none; }
+.resumo-filtro strong { color: var(--tinta); }
+td.sobe { color: var(--cobalto-escuro); font-weight: 650; }
+td.desce { color: var(--grafite); }
+tr.da-rmc td.nome { font-weight: 650; }
+.selo { display: inline-block; margin-left: 0.4rem; padding: 0 0.35rem; border-radius: 3px; background: var(--marca-texto); color: var(--tinta); font-size: 0.6875rem; font-weight: 700; vertical-align: 0.1em; }
+
+/* Gráfico de linha em SVG */
+.linha-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.linha-svg .grade { stroke: var(--linha); stroke-width: 1; }
+.linha-svg .eixo-txt { fill: var(--grafite); font-size: 12px; font-family: var(--fonte); }
+.linha-svg .serie { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.linha-svg .ponto { stroke: var(--folha); stroke-width: 2; }
+.linha-svg .alvo { fill: transparent; cursor: default; }
+.linha-svg .alvo:focus-visible { outline: none; fill: rgba(43, 69, 216, 0.08); }
+.linha-svg .rotulo-serie { font-size: 12px; font-weight: 700; font-family: var(--fonte); }
+.linha-svg .rotulo-valor { font-size: 11px; font-weight: 700; fill: var(--tinta); font-family: var(--fonte); }
+
+/* Barras empilhadas de setores */
+.setores-controles { display: grid; gap: 0.75rem 1rem; margin-bottom: 1.25rem; }
+@media (min-width: 44rem) { .setores-controles { grid-template-columns: minmax(0, 2fr) auto; align-items: end; } }
+.empilhadas { display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.empilhada-nome { display: flex; justify-content: space-between; gap: 1rem; font-size: var(--pequeno); font-weight: 650; margin-bottom: 0.35rem; }
+.empilhada-nome span { font-weight: 450; color: var(--grafite); }
+.empilhada { display: flex; gap: 2px; height: 2.25rem; border-radius: 4px; overflow: hidden; }
+.empilhada > span { position: relative; display: flex; align-items: center; justify-content: center; min-width: 2px; color: #fff; font-size: var(--mini); font-weight: 700; transition: flex-grow 520ms var(--saida); }
+.empilhada > span:hover, .empilhada > span:focus-visible { filter: brightness(0.9); outline: none; box-shadow: inset 0 0 0 2px var(--tinta); }
+
+/* O que eu faria com isso */
+.recomendacoes { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; counter-reset: rec; }
+.recomendacoes li { display: grid; grid-template-columns: 2.25rem 1fr; gap: 0.75rem; padding: 1.1rem 0; border-top: 1px solid var(--linha); counter-increment: rec; }
+.recomendacoes li:last-child { border-bottom: 1px solid var(--linha); }
+.recomendacoes li::before { content: counter(rec); display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--tinta); color: var(--papel); font-weight: 700; font-size: var(--pequeno); }
+.recomendacoes strong { display: block; margin-bottom: 0.2rem; }
+.recomendacoes p { margin: 0; color: var(--grafite); }
+details.ver-tabela img { margin-top: 0.75rem; }
+</style>
+<noscript><style>.so-com-js { display: none !important; }</style></noscript>
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+<header class="cabecalho">
+  <a class="marca" href="https://carvalhoo3.github.io/" aria-label="Luan Carvalho, voltar ao portfólio">
+    <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="16" width="6" height="12" fill="currentColor"/><rect x="13" y="9" width="6" height="19" fill="#F2C230"/><rect x="22" y="4" width="6" height="24" fill="currentColor"/></svg>
+    <span>Luan Carvalho <small>· portfólio</small></span>
+  </a>
+  <nav aria-label="Seções do painel">
+    <ul>
+      <li class="nav-secao"><a href="#concentracao">Concentração</a></li>
+      <li class="nav-secao"><a href="#ranking">Ranking</a></li>
+      <li class="nav-secao"><a href="#setores">Setores</a></li>
+      <li class="nav-secao"><a href="#como-foi-feito">Como foi feito</a></li>
+      <li><a href="https://github.com/CarvalhoO3/pib-municipios-sp-sql">Código</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="conteudo" class="miolo">
+  <section class="topo" aria-labelledby="titulo">
+    <p class="sobrelinha">Análise de dados · PIB dos Municípios (IBGE) · $ano_ini a $ano_fim</p>
+    <h1 id="titulo">Onde está a riqueza da região de Campinas</h1>
+    <p class="lide">Os 20 municípios da Região Metropolitana de Campinas produziram $pib_rmc em $ano_fim. <span class="grifo">Campinas e Paulínia geram $top2_pct% desse PIB</span>, com $top2_pop_pct% dos moradores.</p>
+
+    <div class="regua" role="group" aria-labelledby="regua-titulo">
+      <h2 id="regua-titulo">A mesma região medida de dois jeitos</h2>
+      $regua_html
+      <ul class="regua-legenda">
+        <li><b>$campinas_pct% x $campinas_pop_pct%</b> Campinas: parte do PIB x parte dos moradores</li>
+        <li><b>$paulinia_pct% x $paulinia_pop_pct%</b> Paulínia: parte do PIB x parte dos moradores</li>
+        <li><b>$top6_pct%</b> do PIB da RMC está nos 6 maiores municípios</li>
+      </ul>
+    </div>
+
+    <ul class="indicadores" aria-label="Indicadores principais">
+      <li><span class="ind-rotulo">Parte da RMC no PIB de SP</span><span class="ind-valor">$pct_rmc_sp_fim<small>%</small></span><span class="ind-contexto">Era $pct_rmc_sp_ini% em $ano_ini. São 20 dos 645 municípios do estado.</span></li>
+      <li><span class="ind-rotulo">PIB por morador em Paulínia</span><span class="ind-valor">$paulinia_pc</span><span class="ind-contexto">$paulinia_pc_posº maior do estado no Censo 2022. Campinas fica em $campinas_pc_posº.</span></li>
+      <li><span class="ind-rotulo">RMC no quartil de maior PIB por morador</span><span class="ind-valor">$quartil1_rmc<small>de 20</small></span><span class="ind-contexto">Quartil calculado com NTILE(4) entre os 645 municípios, em 2022.</span></li>
+      <li><span class="ind-rotulo">Maior subida entre os grandes</span><span class="ind-valor">$grande_iniº → $grande_fimº</span><span class="ind-contexto">$grande_nome, de $ano_ini a $ano_fim. Paulínia foi do $paulinia_iniº ao $paulinia_fimº; Campinas segue em $campinas_posº.</span></li>
+    </ul>
+  </section>
+
+  <section class="secao" id="concentracao" aria-labelledby="s1">
+    <div class="secao-cabeca">
+      <span class="num">Pergunta 1</span>
+      <h2 id="s1">Onde a riqueza da região está concentrada?</h2>
+      <p class="resposta">Em dois municípios: <strong>Campinas ($campinas_pct%) e Paulínia ($paulinia_pct%)</strong> somam $top2_pct% do PIB da RMC em $ano_fim.</p>
+      <p class="apoio">Desde $ano_ini, a parte de Paulínia subiu de $paulinia_pct_2010% para $paulinia_pct%, e a de Campinas caiu de $campinas_pct_2010% para $campinas_pct%. Paulínia respondeu por $paulinia_aumento_pct% do aumento do PIB da região.</p>
+    </div>
+    <div class="painel">
+      <div class="painel-topo so-com-js">
+        <fieldset class="alternar" id="medida-conc">
+          <legend>Medida do gráfico de concentração</legend>
+          <button type="button" class="chip" data-medida="pib" aria-pressed="true">Parte do PIB</button>
+          <button type="button" class="chip" data-medida="pop" aria-pressed="false">Parte dos moradores</button>
+          <button type="button" class="chip" data-medida="pc" aria-pressed="false">PIB por morador</button>
+        </fieldset>
+      </div>
+      <p class="painel-titulo so-com-js" id="conc-titulo" aria-live="polite"></p>
+      <ul class="barras largas" id="graf-conc" aria-describedby="conc-titulo"></ul>
+      <div class="legenda-media so-com-js" id="conc-legenda"></div>
+      <img class="reserva-img" src="graficos/concentracao_rmc.png" alt="Parte de cada município no PIB e na população da RMC" loading="lazy">
+    </div>
+  </section>
+
+  <section class="secao" id="ranking" aria-labelledby="s2">
+    <div class="secao-cabeca">
+      <span class="num">Pergunta 2</span>
+      <h2 id="s2">Quem mais cresceu e subiu no ranking de SP?</h2>
+      <p class="resposta">Entre os grandes da região, <strong>$grande_nome subiu $grande_pos posições</strong> ($grande_iniº para $grande_fimº) e Paulínia $paulinia_iniº para $paulinia_fimº. O maior salto da RMC foi de $sobe_nome: +$sobe_pos posições.</p>
+      <p class="apoio">A maior queda foi de $desce_nome ($desce_iniº para $desce_fimº). Escolha o ano e a região, ou busque um município: a última coluna mostra quantas posições ele ganhou ou perdeu desde $ano_ini.</p>
+    </div>
+    <div class="painel">
+      <div class="so-com-js">
+        <div class="ranking-controles">
+          <div class="campo">
+            <label for="sel-ano">Ano</label>
+            <select id="sel-ano"></select>
+          </div>
+          <div class="campo">
+            <span class="campo-rotulo" aria-hidden="true">Região</span>
+            <fieldset class="alternar" id="sel-regiao">
+              <legend>Região</legend>
+              <button type="button" class="chip" data-visao="rmc" aria-pressed="true">RMC (20)</button>
+              <button type="button" class="chip" data-visao="sp" aria-pressed="false">Estado (645)</button>
+            </fieldset>
+          </div>
+          <div class="campo">
+            <label for="busca-mun">Buscar município</label>
+            <input type="search" id="busca-mun" placeholder="Ex.: Indaiatuba" autocomplete="off">
+          </div>
+        </div>
+        <p class="painel-titulo" id="rank-titulo" aria-live="polite"></p>
+        <ul class="barras largas" id="graf-rank" aria-describedby="rank-titulo"></ul>
+        <div class="legenda-media" id="rank-legenda"></div>
+        <p class="resumo-filtro" id="rank-resumo" aria-live="polite"></p>
+        <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Ranking de municípios, com rolagem">
+          <table id="tab-rank">
+            <caption class="so-leitor">Ranking do PIB dos municípios no ano escolhido. Use os botões do cabeçalho para ordenar.</caption>
+            <thead><tr>
+              <th scope="col" class="num" data-campo="pos"><button type="button">Posição em SP<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" data-campo="n" data-tipo="texto"><button type="button">Município<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="pib"><button type="button">PIB<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="part"><button type="button">% do estado<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="cresc"><button type="button">Cresc. nominal no ano<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="mud"><button type="button">Posições desde $ano_ini<span class="seta" aria-hidden="true"></span></button></th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="nota-tabela">PIB a preços correntes, em reais do próprio ano. "Posições desde $ano_ini" compara a posição no ano escolhido com a de $ano_ini (positivo = subiu). Os 20 municípios da RMC levam o selo RMC.</p>
+        <details class="ver-tabela">
+          <summary>Ver o gráfico de posições $ano_ini x $ano_fim da RMC</summary>
+          <img class="reserva-img-sempre" src="graficos/posicoes_rmc.png" alt="Posição de cada município da RMC no ranking do estado em $ano_ini e $ano_fim" loading="lazy" style="display:block;width:100%;height:auto">
+        </details>
+      </div>
+      <img class="reserva-img" src="graficos/posicoes_rmc.png" alt="Posição de cada município da RMC no ranking do estado em $ano_ini e $ano_fim" loading="lazy">
+    </div>
+  </section>
+
+  <section class="secao" id="crescimento" aria-labelledby="s3">
+    <div class="secao-cabeca">
+      <span class="num">Pergunta 3</span>
+      <h2 id="s3">A região cresce mais que o resto do estado?</h2>
+      <p class="resposta">No total, sim: a RMC passou de <strong>$pct_rmc_sp_ini% para $pct_rmc_sp_fim%</strong> do PIB paulista, crescendo $cagr_rmc% ao ano contra $cagr_resto% do resto do estado.</p>
+      <p class="apoio">Município a município, não: a mediana do crescimento anual foi $mediana_cagr_rmc% na RMC e $mediana_cagr_resto% fora dela, e um teste de permutação deu p-valor $p_valor. O ganho veio de poucos municípios grandes.</p>
+    </div>
+    <div class="painel">
+      <div class="painel-topo so-com-js">
+        <fieldset class="alternar" id="visao-cresc">
+          <legend>Visão do gráfico de crescimento</legend>
+          <button type="button" class="chip" data-visao="part" aria-pressed="true">Parte no estado</button>
+          <button type="button" class="chip" data-visao="mm" aria-pressed="false">Crescimento (média de 3 anos)</button>
+        </fieldset>
+      </div>
+      <p class="painel-titulo so-com-js" id="cresc-titulo" aria-live="polite"></p>
+      <div id="graf-cresc" class="so-com-js"></div>
+      <div class="legenda-media so-com-js" id="cresc-legenda"></div>
+      <img class="reserva-img" src="graficos/participacao_rmc_no_estado.png" alt="Parte da RMC no PIB do estado, de $ano_ini a $ano_fim" loading="lazy">
+    </div>
+  </section>
+
+  <section class="secao" id="setores" aria-labelledby="s4">
+    <div class="secao-cabeca">
+      <span class="num">Pergunta 4</span>
+      <h2 id="s4">Do que é feita essa riqueza?</h2>
+      <p class="resposta">De mais indústria que no estado: <strong>$industria_rmc% do valor adicionado da RMC</strong> vem da indústria, contra $industria_sp% em SP ($ano_setor).</p>
+      <p class="apoio">Em Paulínia a indústria chega a $industria_paulinia%; em Campinas, os serviços são $servicos_campinas%. O IBGE publicou a divisão por setor até $ano_setor; para 2022 e 2023 saiu só o PIB total.</p>
+    </div>
+    <div class="painel">
+      <div class="so-com-js">
+        <div class="setores-controles">
+          <div class="campo">
+            <label for="sel-mun">Município</label>
+            <select id="sel-mun"></select>
+          </div>
+          <fieldset class="alternar" id="ano-setor">
+            <legend>Ano da composição</legend>
+            <button type="button" class="chip" data-visao="2010" aria-pressed="false">2010</button>
+            <button type="button" class="chip" data-visao="2021" aria-pressed="true">2021</button>
+          </fieldset>
+        </div>
+        <ul class="empilhadas" id="graf-setores" aria-live="polite"></ul>
+        <div class="legenda-media" id="setores-legenda"></div>
+      </div>
+      <img class="reserva-img" src="graficos/composicao_setorial.png" alt="Composição do valor adicionado por setor em $ano_setor" loading="lazy">
+    </div>
+  </section>
+
+  <section class="secao" id="recomendacao" aria-labelledby="s5">
+    <div class="secao-cabeca">
+      <span class="num">Para o negócio</span>
+      <h2 id="s5">O que eu faria com isso</h2>
+      <p class="apoio">Leituras de dados históricos, para quem planeja vendas, expansão ou política regional.</p>
+    </div>
+    <ol class="recomendacoes">
+      <li><div><strong>Olhar além de Campinas ao escolher onde atender empresas.</strong><p>Paulínia, Jaguariúna e Vinhedo produzem muito por morador e $quartil1_rmc dos 20 municípios estão no quartil mais rico do estado. Para venda entre empresas, a lista de cidades-alvo da região deveria ter pelo menos esses três ao lado de Campinas.</p></div></li>
+      <li><div><strong>Acompanhar a composição, além do total.</strong><p>Com $industria_paulinia% da economia na indústria, Paulínia oscila junto com ela: o PIB nominal caiu $paulinia_cresc_2023% em $ano_fim. Um painel regional deveria mostrar o total da RMC com e sem Paulínia.</p></div></li>
+      <li><div><strong>Comparar municípios por posição e participação.</strong><p>O crescimento aqui é nominal. Posição no ranking e parte no PIB do estado não dependem da inflação e mostram melhor quem ganhou espaço, como $grande_nome ($grande_iniº para $grande_fimº).</p></div></li>
+    </ol>
+  </section>
+
+  <section class="secao" id="como-foi-feito" aria-labelledby="s6">
+    <div class="secao-cabeca">
+      <span class="num">Método</span>
+      <h2 id="s6">Como foi feito</h2>
+      <p class="apoio">Os números desta página saem dos arquivos em resultados/, gerados por consultas SQL com funções de janela que o analise.py roda.</p>
+    </div>
+    <div>
+      <dl class="feito">
+        <div><dt>Fonte</dt><dd>IBGE, <a href="https://sidra.ibge.gov.br/tabela/5938">PIB dos Municípios (tabela 5938)</a> e população dos Censos 2010 e 2022 (tabelas 202 e 4709), pela <a href="https://servicodados.ibge.gov.br/api/docs/agregados?versao=3">API de agregados</a>. Composição da RMC: <a href="https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/municipios_por_regioes_metropolitanas/Situacao_2020a2029/">planilha oficial do IBGE</a> (situação em 2025).</dd></div>
+        <div><dt>Licença</dt><dd>Dados abertos federais: o <a href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2016/decreto/d8777.htm">Decreto 8.777/2016</a> (art. 2º, III; art. 3º, IV; art. 4º) garante livre uso e reuso, citando a fonte. A página da pesquisa no IBGE não nomeia outra licença.</dd></div>
+        <div><dt>Pipeline</dt><dd>API do IBGE → JSON bruto guardado → 11 regras de conferência (por exemplo: setores somam o valor adicionado; municípios somam o PIB do estado) → SQLite → 9 consultas SQL → gráficos e esta página. Tudo roda com um comando.</dd></div>
+        <div><dt>Período</dt><dd>PIB de $ano_ini a $ano_fim (último ano publicado). Setores até $ano_setor. PIB por morador só em 2010 e 2022, anos de Censo.</dd></div>
+        <div><dt>Cuidados</dt><dd>Valores nominais, sem descontar a inflação. A RMC usa os 20 municípios atuais em todos os anos (Morungaba entrou em 2014). PIB por morador mede o que é produzido no território; a renda de quem mora lá pode ser bem diferente.</dd></div>
+        <div><dt>Estatística</dt><dd>Teste de permutação com $repeticoes sorteios: a diferença entre a mediana de crescimento da RMC e a do resto do estado ($dif_cagr ponto percentual) aparece com frequência em grupos sorteados ao acaso (p-valor $p_valor).</dd></div>
+      </dl>
+      <div class="acoes">
+        <a class="botao botao-principal" href="https://github.com/CarvalhoO3/pib-municipios-sp-sql">Ver o código no GitHub</a>
+        <a class="botao" href="https://carvalhoo3.github.io/">Voltar ao portfólio</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="rodape">
+    <p>Fonte: IBGE, PIB dos Municípios e Censos 2010 e 2022. Dados abertos federais (Decreto 8.777/2016). Análise de dados históricos, sem recomendação de investimento.</p>
+    <p>Luan Carvalho · SQL (SQLite, funções de janela) · Python (pandas, matplotlib)</p>
+  </footer>
+</main>
+
+<div class="dica" id="dica" aria-hidden="true"></div>
+
+<script id="dados" type="application/json">$dados_json</script>
+<script>
+(function () {
+  "use strict";
+  document.documentElement.classList.add("com-js");
+  var D = JSON.parse(document.getElementById("dados").textContent);
+  var calmo = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ---------- formatação ----------
+  function num(v, casas) {
+    if (v === null || v === undefined) return "sem dado";
+    return v.toLocaleString("pt-BR", { minimumFractionDigits: casas || 0, maximumFractionDigits: casas || 0 });
+  }
+  function pct(v) { return v === null || v === undefined ? "sem dado" : num(v, 1) + "%"; }
+  function mil(v) { return v >= 1e6 ? num(v / 1e6, 2) + " mi" : v >= 1e3 ? num(Math.round(v / 1e3)) + " mil" : num(v); }
+  var MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+  function rotMes(m) { var p = m.split("-"); return MESES[+p[1] - 1] + "/" + p[0].slice(2); }
+  function el(tag, cls, texto) { var e = document.createElement(tag); if (cls) e.className = cls; if (texto !== undefined) e.textContent = texto; return e; }
+
+  // ---------- dica flutuante (mouse, toque e teclado) ----------
+  var dica = document.getElementById("dica");
+  function mostrarDica(alvo, linhas, x, y) {
+    dica.textContent = "";
+    linhas.forEach(function (l, i) { dica.appendChild(el(i === 0 ? "b" : "div", null, l)); });
+    if (x === undefined) { var r = alvo.getBoundingClientRect(); x = r.left + Math.min(r.width / 2, 160); y = r.top; }
+    dica.classList.add("visivel");
+    var w = dica.offsetWidth, h = dica.offsetHeight;
+    var left = Math.min(Math.max(8, x - w / 2), window.innerWidth - w - 8);
+    var top = y - h - 12; if (top < 60) top = y + 22;
+    dica.style.transform = "translate(" + Math.round(left) + "px," + Math.round(top) + "px)";
+  }
+  function esconderDica() { dica.classList.remove("visivel"); }
+  function ligarDica(alvo, linhas) {
+    alvo.addEventListener("pointermove", function (e) { if (e.pointerType === "mouse") mostrarDica(alvo, linhas, e.clientX, e.clientY); });
+    alvo.addEventListener("pointerdown", function (e) { if (e.pointerType !== "mouse") mostrarDica(alvo, linhas, e.clientX, e.clientY); });
+    alvo.addEventListener("pointerleave", esconderDica);
+    alvo.addEventListener("focus", function () { if (alvo.matches(":focus-visible")) mostrarDica(alvo, linhas); });
+    alvo.addEventListener("blur", esconderDica);
+  }
+  window.addEventListener("scroll", esconderDica, { passive: true });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") esconderDica(); });
+
+  // crescer do zero na primeira pintura (com "reduzir movimento", aparece pronto)
+  function crescer(barras, eixo) {
+    if (calmo) return;
+    barras.forEach(function (b) { b.dataset.final = b.style.transform; b.style.transform = eixo === "y" ? "scaleY(0)" : "scaleX(0)"; });
+    requestAnimationFrame(function () { requestAnimationFrame(function () {
+      barras.forEach(function (b, i) { b.style.transitionDelay = Math.min(i * 18, 360) + "ms"; b.style.transform = b.dataset.final; });
+      setTimeout(function () { barras.forEach(function (b) { b.style.transitionDelay = ""; }); }, 900);
+    }); });
+  }
+  function alternar(grupo, aoMudar) {
+    var botoes = grupo.querySelectorAll(".chip");
+    botoes.forEach(function (b) {
+      b.addEventListener("click", function () {
+        botoes.forEach(function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
+        aoMudar(b.dataset.medida || b.dataset.visao);
+      });
+    });
+  }
+
+  // ---------- barras horizontais ----------
+  // itens: [{nome, valor, rotulo, abaixo, marcada, dica:[...], aoClicar}]
+  // ao trocar a medida, as barras já existentes mudam de tamanho em vez de piscar
+  function desenharBarras(lista, itens, max, media, chave) {
+    var primeira = lista.dataset.chave !== chave;
+    var antes = {};
+    if (!primeira) lista.querySelectorAll(".barra").forEach(function (b) { antes[b.dataset.nome] = b.querySelector(".barra-cheia").style.transform; });
+    lista.dataset.chave = chave;
+    lista.textContent = "";
+    var cheias = [], mudar = [];
+    itens.forEach(function (it) {
+      var li = el("li");
+      var linha = el(it.aoClicar ? "button" : "div", "barra");
+      linha.dataset.nome = it.nome;
+      if (it.aoClicar) { linha.type = "button"; linha.addEventListener("click", it.aoClicar); }
+      else linha.tabIndex = 0;
+      // o leitor de tela lê nome e valor visíveis; o detalhe da dica vai em texto escondido
+      var extra = el("span", "so-leitor", ". " + it.dica.slice(1).join(". "));
+      linha.appendChild(el("span", "barra-nome", it.nome));
+      var trilho = el("span", "barra-trilho");
+      var cheia = el("span", "barra-cheia" + (it.abaixo ? " abaixo" : "") + (it.marcada ? " marcada" : ""));
+      var final = "scaleX(" + Math.max(it.valor / max, 0.004) + ")";
+      cheia.style.transform = final;
+      if (!primeira && antes[it.nome] && !calmo) { cheia.style.transform = antes[it.nome]; mudar.push([cheia, final]); }
+      trilho.appendChild(cheia);
+      if (media !== null) { var m = el("span", "barra-media"); m.style.left = (100 * media / max) + "%"; trilho.appendChild(m); }
+      linha.appendChild(trilho);
+      linha.appendChild(el("span", "barra-valor", it.rotulo));
+      linha.appendChild(extra);
+      ligarDica(linha, it.dica);
+      li.appendChild(linha); lista.appendChild(li); cheias.push(cheia);
+    });
+    if (primeira) crescer(cheias, "x");
+    else if (mudar.length) requestAnimationFrame(function () { requestAnimationFrame(function () { mudar.forEach(function (p) { p[0].style.transform = p[1]; }); }); });
+  }
+
+  function legenda(alvo, partes) {
+    alvo.textContent = "";
+    partes.forEach(function (p) {
+      var s = el("span"); var i = el("i", p.classe || "");
+      if (p.cor) i.style.background = p.cor;
+      s.appendChild(i); s.appendChild(document.createTextNode(p.texto)); alvo.appendChild(s);
+    });
+  }
+  function tabelaOrdenavel(tabela, estado, redesenhar) {
+    tabela.querySelectorAll("th[data-campo]").forEach(function (th) {
+      th.querySelector("button").addEventListener("click", function () {
+        var campo = th.dataset.campo;
+        if (estado.campo === campo) estado.asc = !estado.asc;
+        else { estado.campo = campo; estado.asc = th.dataset.tipo === "texto"; }
+        redesenhar();
+      });
+    });
+  }
+  function marcarOrdem(tabela, estado) {
+    tabela.querySelectorAll("th[data-campo]").forEach(function (th) {
+      var ativo = th.dataset.campo === estado.campo;
+      if (ativo) th.setAttribute("aria-sort", estado.asc ? "ascending" : "descending"); else th.removeAttribute("aria-sort");
+      th.querySelector(".seta").textContent = ativo ? (estado.asc ? "▲" : "▼") : "";
+    });
+  }
+  function ordenar(lista, estado) {
+    var c = estado.campo, s = estado.asc ? 1 : -1;
+    return lista.slice().sort(function (a, b) {
+      var x = a[c], y = b[c];
+      if (x === null) return 1; if (y === null) return -1;
+      return (typeof x === "string" ? x.localeCompare(y, "pt-BR") : x - y) * s;
+    });
+  }
+  function celula(tr, texto, classe) { var td = el("td", classe, texto); tr.appendChild(td); return td; }
+
+  // ================= próprio deste painel =================
+  var ANOS = D.anos, ULT = ANOS.length - 1;
+  var MUN = D.municipios;
+  var POR_NOME = {}; MUN.forEach(function (m) { POR_NOME[m.n] = m; });
+
+  function reais(v) { return "R$$ " + num(v); }
+  // PIB vem em mil reais
+  function pibTxt(milReais) {
+    var bi = milReais / 1e6;
+    if (bi >= 1) return "R$$ " + num(bi, bi >= 100 ? 0 : 1) + " bi";
+    return "R$$ " + num(milReais / 1e3) + " mi";
+  }
+  function pp(v, casas) { return v === null || v === undefined ? "sem dado" : num(v, casas === undefined ? 1 : casas) + "%"; }
+  function sinal(v) { return v > 0 ? "+" + v : String(v); }
+
+  // ---------- régua da assinatura: dica em cada pedaço ----------
+  document.querySelectorAll(".tira > span").forEach(function (s) {
+    ligarDica(s, [s.dataset.nome, s.dataset.linha1, s.dataset.linha2]);
+  });
+
+  // ---------- 1. concentração ----------
+  var CONC = D.concentracao;
+  var MED_CONC = {
+    pib: { titulo: "Parte de cada município no PIB da RMC (" + ANOS[ULT] + ")", valor: function (c) { return c.pct_pib_rmc; }, fmt: function (v) { return pp(v); }, max: null },
+    pop: { titulo: "Parte de cada município nos moradores da RMC (Censo 2022)", valor: function (c) { return c.pct_pop_rmc; }, fmt: function (v) { return pp(v); }, max: null },
+    pc: { titulo: "PIB por morador em 2022 (ano de Censo), em reais", valor: function (c) { return POR_NOME[c.nome].pc["2022"]; }, fmt: function (v) { return v >= 1e5 ? "R$$ " + num(v / 1e3) + " mil" : reais(v); }, max: null }
+  };
+  function desenharConc(medida) {
+    var m = MED_CONC[medida];
+    var lista = CONC.slice().sort(function (a, b) { return m.valor(b) - m.valor(a); });
+    var max = Math.max.apply(null, lista.map(m.valor));
+    document.getElementById("conc-titulo").textContent = m.titulo;
+    desenharBarras(document.getElementById("graf-conc"), lista.map(function (c) {
+      var mun = POR_NOME[c.nome];
+      return {
+        nome: c.nome, valor: m.valor(c), rotulo: m.fmt(m.valor(c)), marcada: c.posicao <= 2,
+        dica: [c.nome, "PIB " + ANOS[ULT] + ": " + pibTxt(c.pib) + " (" + pp(c.pct_pib_rmc) + " da RMC)",
+               "Moradores (Censo 2022): " + num(c.populacao) + " (" + pp(c.pct_pop_rmc) + ")",
+               "PIB por morador: " + reais(mun.pc["2022"]) + " · " + mun.pq["2022"] + "º quartil do estado"]
+      };
+    }), max, null, "conc");
+    legenda(document.getElementById("conc-legenda"), [
+      { cor: "var(--marca-texto)", texto: "Campinas e Paulínia, os 2 maiores PIBs" },
+      { cor: "var(--cobalto)", texto: "demais municípios da RMC" }
+    ]);
+  }
+  alternar(document.getElementById("medida-conc"), desenharConc);
+
+  // ---------- 2. ranking interativo ----------
+  var selAno = document.getElementById("sel-ano"), buscaMun = document.getElementById("busca-mun");
+  ANOS.slice().reverse().forEach(function (a) { var o = el("option", null, String(a)); o.value = a; selAno.appendChild(o); });
+  var estRank = { regiao: "rmc" }, ordRank = { campo: "pos", asc: true };
+  var tabRank = document.getElementById("tab-rank");
+  function linhasRank() {
+    var i = ANOS.indexOf(+selAno.value);
+    var termo = buscaMun.value.trim().toLocaleLowerCase("pt-BR").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    return MUN.filter(function (m) {
+      if (estRank.regiao === "rmc" && !m.r) return false;
+      if (!termo) return true;
+      return m.n.toLocaleLowerCase("pt-BR").normalize("NFD").replace(/[\u0300-\u036f]/g, "").indexOf(termo) >= 0;
+    }).map(function (m) {
+      return { m: m, n: m.n, pos: m.o[i], pib: m.p[i], part: m.s[i], cresc: m.g[i], mud: i === 0 ? null : m.o[0] - m.o[i] };
+    });
+  }
+  function desenharRank() {
+    var i = ANOS.indexOf(+selAno.value), ano = ANOS[i];
+    var linhas = linhasRank();
+    var termo = buscaMun.value.trim();
+    var topo = linhas.slice().sort(function (a, b) { return a.pos - b.pos; }).slice(0, 12);
+    var nomeReg = estRank.regiao === "rmc" ? "da RMC" : "do estado";
+    document.getElementById("rank-titulo").textContent = termo
+      ? "PIB em " + ano + ": municípios " + nomeReg + " com \u201c" + termo + "\u201d no nome"
+      : "PIB em " + ano + ": os 12 maiores " + nomeReg;
+    var lista = document.getElementById("graf-rank");
+    if (!topo.length) {
+      lista.textContent = ""; lista.dataset.chave = "";
+      lista.appendChild(el("li", "vazio", "Nenhum município " + nomeReg + " com esse nome. Apague a busca ou troque a região."));
+    } else {
+      var max = topo[0].pib;
+      desenharBarras(lista, topo.map(function (l) {
+        return {
+          nome: l.pos + "º " + l.n, valor: l.pib, rotulo: pibTxt(l.pib), abaixo: estRank.regiao === "sp" && !l.m.r,
+          dica: [l.n + (l.m.r ? " (RMC)" : ""), l.pos + "º no estado em " + ano + " · " + pp(l.part, 2) + " do PIB de SP",
+                 l.cresc === null ? "Sem ano anterior na série" : "Crescimento nominal no ano: " + pp(l.cresc),
+                 l.mud === null ? "Ano inicial da série" : "Desde " + ANOS[0] + ": " + (l.mud === 0 ? "mesma posição" : sinal(l.mud) + " posições")]
+        };
+      }), max, null, "rank-" + estRank.regiao + "-" + termo);
+    }
+    legenda(document.getElementById("rank-legenda"), estRank.regiao === "sp"
+      ? [{ cor: "var(--cobalto)", texto: "município da RMC" }, { cor: "var(--abaixo)", texto: "resto do estado" }]
+      : [{ cor: "var(--cobalto)", texto: "município da RMC" }]);
+    var subiram = linhas.filter(function (l) { return l.mud > 0; }).length;
+    var resumo = document.getElementById("rank-resumo"); resumo.textContent = "";
+    resumo.appendChild(el("strong", null, num(linhas.length) + (linhas.length === 1 ? " município" : " municípios")));
+    resumo.appendChild(document.createTextNode(i === 0
+      ? " na lista. " + ANOS[0] + " é o ano inicial, sem mudança de posição para mostrar."
+      : " na lista; " + num(subiram) + " subiram no ranking do estado entre " + ANOS[0] + " e " + ano + "."));
+    var corpo = tabRank.tBodies[0]; corpo.textContent = "";
+    if (!linhas.length) {
+      var tr0 = el("tr"), td0 = el("td", "vazio", "Nenhum município com esse nome nesta região.");
+      td0.colSpan = 6; tr0.appendChild(td0); corpo.appendChild(tr0);
+    }
+    ordenar(linhas, ordRank).forEach(function (l) {
+      var tr = el("tr", l.m.r ? "da-rmc" : "");
+      celula(tr, l.pos + "º", "num");
+      var tdn = celula(tr, l.n, "nome");
+      if (l.m.r) tdn.appendChild(el("span", "selo", "RMC"));
+      celula(tr, pibTxt(l.pib), "num"); celula(tr, pp(l.part, 2), "num");
+      celula(tr, l.cresc === null ? "sem dado" : pp(l.cresc), "num");
+      celula(tr, l.mud === null ? "" : (l.mud === 0 ? "0" : sinal(l.mud)), "num" + (l.mud > 0 ? " sobe" : l.mud < 0 ? " desce" : ""));
+      corpo.appendChild(tr);
+    });
+    marcarOrdem(tabRank, ordRank);
+  }
+  selAno.addEventListener("change", desenharRank);
+  buscaMun.addEventListener("input", desenharRank);
+  alternar(document.getElementById("sel-regiao"), function (v) { estRank.regiao = v; desenharRank(); });
+  tabelaOrdenavel(tabRank, ordRank, desenharRank);
+
+  // ---------- 3. linha em SVG (parte no estado / média móvel) ----------
+  var NS = "http://www.w3.org/2000/svg";
+  function svgEl(tag, attrs, texto) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (texto !== undefined) e.textContent = texto;
+    return e;
+  }
+  function desenharLinha(alvo, series, fmt, fmtEixo) {
+    alvo.textContent = "";
+    // largura real do quadro: o texto do SVG fica no tamanho de leitura também no celular
+    var W = Math.max(300, Math.min(760, alvo.clientWidth || 640)), estreito = W < 520;
+    var H = estreito ? 240 : 280, m = { t: 16, r: estreito ? 112 : 150, b: 28, l: 40 };
+    var xs = series[0].pontos.map(function (p) { return p.ano; });
+    var todos = []; series.forEach(function (s) { s.pontos.forEach(function (p) { todos.push(p.v); }); });
+    var lo = Math.min.apply(null, todos), hi = Math.max.apply(null, todos), folga = (hi - lo) * 0.15 || 1;
+    lo -= folga; hi += folga;
+    // passo "redondo" (1, 2, 2,5 ou 5 vezes potência de 10) para as marcas do eixo
+    var bruto = (hi - lo) / 4, pot = Math.pow(10, Math.floor(Math.log10(bruto)));
+    var passoY = [1, 2, 2.5, 5, 10].map(function (f) { return f * pot; }).find(function (s) { return s >= bruto; });
+    lo = Math.floor(lo / passoY) * passoY; hi = Math.ceil(hi / passoY) * passoY;
+    function x(a) { return m.l + (a - xs[0]) / (xs[xs.length - 1] - xs[0]) * (W - m.l - m.r); }
+    function y(v) { return m.t + (hi - v) / (hi - lo) * (H - m.t - m.b); }
+    var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, class: "linha-svg", role: "img", "aria-label": series.map(function (s) { return s.nome + ": de " + fmt(s.pontos[0].v) + " em " + s.pontos[0].ano + " para " + fmt(s.pontos[s.pontos.length - 1].v) + " em " + s.pontos[s.pontos.length - 1].ano; }).join(". ") });
+    for (var v = lo; v <= hi + passoY / 2; v += passoY) {
+      var yy = y(v);
+      svg.appendChild(svgEl("line", { x1: m.l, x2: W - m.r, y1: yy, y2: yy, class: "grade" }));
+      svg.appendChild(svgEl("text", { x: m.l - 6, y: yy + 4, "text-anchor": "end", class: "eixo-txt" }, fmtEixo(v, passoY)));
+    }
+    var passo = xs.length > 10 ? (estreito ? 3 : 2) : 1;
+    xs.forEach(function (a, i) { if ((i % passo === 0 && xs.length - 1 - i >= passo) || i === xs.length - 1) svg.appendChild(svgEl("text", { x: x(a), y: H - 6, "text-anchor": "middle", class: "eixo-txt" }, String(a))); });
+    series.forEach(function (s) {
+      var d = s.pontos.map(function (p, i) { return (i ? "L" : "M") + x(p.ano).toFixed(1) + " " + y(p.v).toFixed(1); }).join(" ");
+      var caminho = svgEl("path", { d: d, class: "serie", stroke: s.cor });
+      svg.appendChild(caminho);
+      if (!calmo && caminho.getTotalLength) {
+        var L = 2000; caminho.style.strokeDasharray = L; caminho.style.strokeDashoffset = L;
+        caminho.style.transition = "stroke-dashoffset 900ms cubic-bezier(0.16, 1, 0.3, 1)";
+        requestAnimationFrame(function () { requestAnimationFrame(function () { caminho.style.strokeDashoffset = 0; }); });
+      }
+      s.pontos.forEach(function (p) { svg.appendChild(svgEl("circle", { cx: x(p.ano), cy: y(p.v), r: 4, fill: s.cor, class: "ponto" })); });
+      var ult = s.pontos[s.pontos.length - 1];
+      svg.appendChild(svgEl("text", { x: x(ult.ano) + 10, y: y(ult.v) + 4 + (s.ajuste || 0), class: "rotulo-serie", fill: s.cor }, s.nome + " " + fmt(ult.v)));
+    });
+    // alvos invisíveis por ano: dica com todas as séries
+    xs.forEach(function (a, i) {
+      var largura = (W - m.l - m.r) / (xs.length - 1);
+      var r = svgEl("rect", { x: x(a) - largura / 2, y: m.t, width: largura, height: H - m.t - m.b, class: "alvo", tabindex: "0" });
+      var linhas = [String(a)].concat(series.map(function (s) { return s.nome + ": " + fmt(s.pontos[i].v); }));
+      r.appendChild(svgEl("title", {}, linhas.join(" · ")));
+      ligarDica(r, linhas);
+      svg.appendChild(r);
+    });
+    alvo.appendChild(svg);
+  }
+  // casas decimais do eixo conforme o passo (1 -> 0 casas, 0,5 -> 1, 0,25 -> 2)
+  function eixoPct(v, passo) {
+    var casas = Math.abs(passo - Math.round(passo)) < 1e-9 ? 0 : Math.abs(passo * 10 - Math.round(passo * 10)) < 1e-9 ? 1 : 2;
+    return num(v, casas) + "%";
+  }
+  function desenharCresc(visao) {
+    var alvo = document.getElementById("graf-cresc"), tit = document.getElementById("cresc-titulo");
+    if (visao === "part") {
+      tit.textContent = "Parte da RMC no PIB do estado de São Paulo, por ano";
+      desenharLinha(alvo, [{ nome: "RMC", cor: "var(--cobalto)", pontos: D.participacao.map(function (p) { return { ano: p.ano, v: p.pct_rmc_no_estado }; }) }],
+        function (v) { return pp(v, 2); }, eixoPct);
+      legenda(document.getElementById("cresc-legenda"), [{ cor: "var(--cobalto)", texto: "20 municípios da RMC (composição atual em todos os anos)" }]);
+    } else {
+      tit.textContent = "Crescimento nominal do PIB, média móvel de 3 anos";
+      var grupos = [["RMC", "var(--cobalto)", -6], ["Resto do estado", "var(--abaixo)", 8]];
+      var curto = { "Resto do estado": "Resto de SP" };
+      desenharLinha(alvo, grupos.map(function (g) {
+        return { nome: curto[g[0]] || g[0], cor: g[1], ajuste: g[2], pontos: D.mediaMovel.filter(function (p) { return p.grupo === g[0] && p.mm !== null; }).map(function (p) { return { ano: p.ano, v: p.mm }; }) };
+      }), function (v) { return pp(v); }, eixoPct);
+      legenda(document.getElementById("cresc-legenda"), [{ cor: "var(--cobalto)", texto: "RMC" }, { cor: "var(--abaixo)", texto: "resto do estado" }]);
+    }
+  }
+  var visaoCresc = "part", larguraCresc = 0;
+  alternar(document.getElementById("visao-cresc"), function (v) { visaoCresc = v; desenharCresc(v); });
+  window.addEventListener("resize", function () {
+    var w = document.getElementById("graf-cresc").clientWidth;
+    if (Math.abs(w - larguraCresc) > 40) { larguraCresc = w; desenharCresc(visaoCresc); }
+  });
+
+  // ---------- 4. setores ----------
+  var selMun = document.getElementById("sel-mun"), estSetor = { ano: "2021" };
+  var NOMES_S = D.nomesSetores, CORES_S = D.coresSetores;
+  function grupoOpcoes(rotulo, lista) {
+    var g = document.createElement("optgroup"); g.label = rotulo;
+    lista.forEach(function (m) { var o = el("option", null, m.n); o.value = m.c; g.appendChild(o); });
+    selMun.appendChild(g);
+  }
+  var porNome = function (a, b) { return a.n.localeCompare(b.n, "pt-BR"); };
+  grupoOpcoes("Região Metropolitana de Campinas", MUN.filter(function (m) { return m.r; }).sort(porNome));
+  grupoOpcoes("Outros municípios de SP", MUN.filter(function (m) { return !m.r; }).sort(porNome));
+  selMun.value = POR_NOME["Paulínia"].c;
+  function barraEmpilhada(nome, extra, partes) {
+    var li = el("li");
+    var cab = el("div", "empilhada-nome", nome); cab.appendChild(el("span", null, extra)); li.appendChild(cab);
+    var barra = el("div", "empilhada");
+    partes.forEach(function (v, i) {
+      var s = el("span", null, v >= 8 ? num(v, 0) + "%" : "");
+      s.style.flexGrow = calmo ? v : 0; s.style.flexBasis = "0"; s.style.background = CORES_S[i]; s.tabIndex = 0;
+      s.setAttribute("aria-label", NOMES_S[i] + ": " + pp(v));
+      ligarDica(s, [nome, NOMES_S[i] + ": " + pp(v) + " do valor adicionado"]);
+      barra.appendChild(s);
+      if (!calmo) requestAnimationFrame(function () { requestAnimationFrame(function () { s.style.flexGrow = v; }); });
+    });
+    li.appendChild(barra);
+    return li;
+  }
+  function desenharSetores() {
+    var alvo = document.getElementById("graf-setores"); alvo.textContent = "";
+    var cod = selMun.value, ano = estSetor.ano;
+    var mun = MUN.find(function (m) { return m.c === cod; });
+    alvo.appendChild(barraEmpilhada(mun.n, (mun.r ? "RMC · " : "") + "valor adicionado em " + ano, D.setores[cod][ano]));
+    alvo.appendChild(barraEmpilhada("Região Metropolitana de Campinas", "20 municípios", D.setores.RMC[ano]));
+    alvo.appendChild(barraEmpilhada("Estado de São Paulo", "645 municípios", D.setores.SP[ano]));
+  }
+  legenda(document.getElementById("setores-legenda"), NOMES_S.map(function (n, i) { return { cor: CORES_S[i], texto: n }; }));
+  selMun.addEventListener("change", desenharSetores);
+  alternar(document.getElementById("ano-setor"), function (v) { estSetor.ano = v; desenharSetores(); });
+
+  desenharConc("pib"); desenharRank(); desenharCresc("part"); desenharSetores();
+})();
+</script>
+</body>
+</html>
