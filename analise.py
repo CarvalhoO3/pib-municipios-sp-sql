@@ -411,7 +411,7 @@ def calcular_numeros(r, teste):
         f"de Paulínia caiu {t['paulinia_cresc_2023'].lstrip('-')}%.",
         f"Ranking do estado: Paulínia subiu do {t['paulinia_ini']}º para o {t['paulinia_fim']}º lugar e "
         f"{t['grande_nome']} do {t['grande_ini']}º para o {t['grande_fim']}º. O maior salto da RMC foi de "
-        f"{t['sobe_nome']} (+{t['sobe_pos']} posições, do {t['sobe_ini']}º para o {t['sobe_fim']}º); a maior queda, "
+        f"{t['sobe_nome']} (+{t['sobe_pos']} posições, do {t['sobe_ini']}º para o {t['sobe_fim']}º); a maior queda da RMC, "
         f"de {t['desce_nome']} ({t['desce_ini']}º para {t['desce_fim']}º). Campinas manteve o {t['campinas_pos']}º lugar.",
         f"Riqueza por morador: no Censo 2022, {t['quartil1_rmc']} dos 20 municípios da RMC estão no quartil de maior "
         f"PIB per capita do estado. Paulínia tem o {t['paulinia_pc_pos']}º maior do estado ({t['paulinia_pc']} por "
@@ -424,7 +424,7 @@ def calcular_numeros(r, teste):
         f"{t['mediana_cagr_rmc']}% nos municípios da RMC e {t['mediana_cagr_resto']}% no resto do estado. Num teste "
         f"de permutação com {t['repeticoes']} sorteios, o p-valor foi {t['p_valor']}: "
         + ("uma diferença assim dificilmente sairia do acaso." if significativo else
-           "a diferença entre as medianas pode ser acaso; o que se destaca é o crescimento de poucos municípios grandes."),
+           "não há evidência de que o município típico da RMC tenha crescido mais que o do resto do estado (teste unilateral)."),
     ]
     return t, conclusoes
 

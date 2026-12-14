@@ -8,7 +8,7 @@
 
 - In 2023, **Campinas and Paulínia produced 48.1% of the RMC's GDP**, with 39.3% of its residents.
 - Paulínia alone has 20.3% of the region's GDP and 3.5% of its population, and accounted for 24.3% of the RMC's GDP increase since 2010.
-- The RMC went from 8.66% to 9.59% of São Paulo state GDP, but the typical municipality in the region did not grow faster than the rest of the state (permutation test, p-value 0.408).
+- The RMC went from 8.66% to 9.59% of São Paulo state GDP, but there is no evidence that the typical municipality in the region grew faster than the rest of the state (one-sided permutation test, p = 0.408).
 
 **[Open the dashboard](https://carvalhoo3.github.io/pib-municipios-sp-sql/painel.html)** (in Portuguese; ranking by year, municipality search and sector mix)
 
@@ -20,7 +20,7 @@ Nine SQLite queries in [`sql/`](sql/) answer the questions, using CTEs and windo
 
 ## Statistics
 
-Did RMC municipalities grow faster than the others? The median annual growth (nominal CAGR, 2010 to 2023) was 9.03% in the 20 RMC municipalities and 8.88% in the other 625. A permutation test with 20,000 random draws gave a p-value of 0.408: a gap this size shows up by chance all the time. The region's gain came from a few large municipalities (Paulínia, Indaiatuba).
+Did RMC municipalities grow faster than the others? The median annual growth (nominal CAGR, 2010 to 2023) was 9.03% in the 20 RMC municipalities and 8.88% in the other 625. A permutation test with 20,000 random draws gave p = 0.408 (one-sided): a gap this size shows up by chance all the time, so there is no evidence that the typical RMC municipality grew faster. The test does not say where the region's gain came from; the data show that Paulínia alone accounted for 24.3% of the RMC's GDP increase since 2010.
 
 ## Data
 

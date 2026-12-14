@@ -8,7 +8,7 @@ Português | [English](README.en.md)
 
 - Em <!--n:ano_fim-->2023<!--/n-->, **Campinas e Paulínia geraram <!--n:top2_pct-->48,1<!--/n-->% do PIB dos 20 municípios da RMC**, com <!--n:top2_pop_pct-->39,3<!--/n-->% dos moradores.
 - Paulínia sozinha tem <!--n:paulinia_pct-->20,3<!--/n-->% do PIB da região e <!--n:paulinia_pop_pct-->3,5<!--/n-->% da população; respondeu por <!--n:paulinia_aumento_pct-->24,3<!--/n-->% do aumento do PIB da RMC desde 2010.
-- A RMC passou de <!--n:pct_rmc_sp_ini-->8,66<!--/n-->% para <!--n:pct_rmc_sp_fim-->9,59<!--/n-->% do PIB paulista, mas o município típico da região não cresceu mais que o resto do estado (teste de permutação, p-valor <!--n:p_valor-->0,408<!--/n-->).
+- A RMC passou de <!--n:pct_rmc_sp_ini-->8,66<!--/n-->% para <!--n:pct_rmc_sp_fim-->9,59<!--/n-->% do PIB paulista, mas não há evidência de que o município típico da região tenha crescido mais que o resto do estado (teste de permutação unilateral, p = <!--n:p_valor-->0,408<!--/n-->).
 
 **[Ver o painel interativo](https://carvalhoo3.github.io/pib-municipios-sp-sql/painel.html)** (ranking com filtro de ano e região, busca por município e composição por setor)
 
@@ -23,10 +23,10 @@ Projeto de portfólio com foco em **SQL avançado**: as perguntas são respondid
 1. Concentração: em 2023, Campinas e Paulínia geraram 48,1% do PIB da Região Metropolitana de Campinas (R$ 330,3 bi), com 39,3% dos moradores. Paulínia sozinha tem 20,3% do PIB e 3,5% da população; os 6 maiores municípios somam 74,5%.
 2. Peso no estado: os 20 municípios da RMC passaram de 8,66% do PIB paulista em 2010 para 9,59% em 2023 (pico de 9,90% em 2022). O PIB da região cresceu 8,66% ao ano, contra 7,73% no resto do estado (valores nominais).
 3. Quem puxou: Paulínia respondeu por 24,3% do aumento do PIB da RMC desde 2010, quase o mesmo que Campinas (24,6%), e sua parte no PIB da região foi de 12,6% para 20,3%. A de Campinas caiu de 34,1% para 27,8%. Depender de poucos setores tem outro lado: em 2023, o PIB nominal de Paulínia caiu 4,9%.
-4. Ranking do estado: Paulínia subiu do 12º para o 7º lugar e Indaiatuba do 25º para o 16º. O maior salto da RMC foi de Santo Antônio de Posse (+44 posições, do 213º para o 169º); a maior queda, de Morungaba (240º para 287º). Campinas manteve o 4º lugar.
+4. Ranking do estado: Paulínia subiu do 12º para o 7º lugar e Indaiatuba do 25º para o 16º. O maior salto da RMC foi de Santo Antônio de Posse (+44 posições, do 213º para o 169º); a maior queda da RMC, de Morungaba (240º para 287º). Campinas manteve o 4º lugar.
 5. Riqueza por morador: no Censo 2022, 14 dos 20 municípios da RMC estão no quartil de maior PIB per capita do estado. Paulínia tem o 2º maior do estado (R$ 637.765 por habitante); Campinas fica em 98º (R$ 70.802). O PIB per capita mede o que é produzido no território; a renda de quem mora lá pode ser bem diferente.
 6. Setores (2021): a indústria é 35,9% do valor adicionado da RMC, contra 23,1% no estado. Em Paulínia chega a 60,6%; em Campinas, serviços são 72,1%.
-7. Teste estatístico: a mediana do crescimento anual (CAGR nominal 2010-2023) foi 9,03% nos municípios da RMC e 8,88% no resto do estado. Num teste de permutação com 20.000 sorteios, o p-valor foi 0,408: a diferença entre as medianas pode ser acaso; o que se destaca é o crescimento de poucos municípios grandes.
+7. Teste estatístico: a mediana do crescimento anual (CAGR nominal 2010-2023) foi 9,03% nos municípios da RMC e 8,88% no resto do estado. Num teste de permutação com 20.000 sorteios, o p-valor foi 0,408: não há evidência de que o município típico da RMC tenha crescido mais que o do resto do estado (teste unilateral).
 
 <!-- CONCLUSOES:FIM -->
 
@@ -199,7 +199,7 @@ API do IBGE ──> dados/*.json (camada bruta, guardada)
 
 ## Estatística
 
-Os municípios da RMC cresceram mais que os outros? Comparei a mediana do crescimento anual (CAGR nominal de 2010 a 2023) dos 20 da RMC com a dos outros 625: <!--n:mediana_cagr_rmc-->9,03<!--/n-->% contra <!--n:mediana_cagr_resto-->8,88<!--/n-->%. Num **teste de permutação** (sorteei <!--n:repeticoes-->20.000<!--/n--> vezes 20 municípios quaisquer e vi quantas vezes a diferença foi igual ou maior), o p-valor foi <!--n:p_valor-->0,408<!--/n-->. Em palavras simples: uma diferença desse tamanho aparece o tempo todo por acaso. O ganho da RMC no estado veio de poucos municípios grandes (Paulínia e Indaiatuba), e não de um crescimento maior do município típico da região. Resultado em `resultados/teste_permutacao.csv`.
+Os municípios da RMC cresceram mais que os outros? Comparei a mediana do crescimento anual (CAGR nominal de 2010 a 2023) dos 20 da RMC com a dos outros 625: <!--n:mediana_cagr_rmc-->9,03<!--/n-->% contra <!--n:mediana_cagr_resto-->8,88<!--/n-->%. Num **teste de permutação** (sorteei <!--n:repeticoes-->20.000<!--/n--> vezes 20 municípios quaisquer e vi quantas vezes a diferença foi igual ou maior), o p-valor foi <!--n:p_valor-->0,408<!--/n-->. Em palavras simples: uma diferença desse tamanho aparece o tempo todo por acaso, então não há evidência de que o município típico da RMC tenha crescido mais que o resto do estado (teste unilateral, p = <!--n:p_valor-->0,408<!--/n-->). O teste não diz de onde veio o ganho da região; o que os dados mostram é que Paulínia sozinha respondeu por <!--n:paulinia_aumento_pct-->24,3<!--/n-->% do aumento do PIB da RMC desde 2010. Resultado em `resultados/teste_permutacao.csv`.
 
 ## Cuidados nas contas
 
