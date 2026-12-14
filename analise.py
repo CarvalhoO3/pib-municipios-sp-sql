@@ -116,12 +116,21 @@ def teste_permutacao(cagr, rmc, repeticoes=20_000, semente=42):
         dif = np.median(valores[sorteio]) - np.median(valores[~sorteio])
         iguais_ou_maiores += dif >= real
     p = (iguais_ou_maiores + 1) / (repeticoes + 1)
+    # Intervalo de 95% da diferença de medianas: bootstrap, reamostrando cada grupo separadamente.
+    rmc_v, resto_v = valores[marca], valores[~marca]
+    boot = np.array([
+        np.median(gerador.choice(rmc_v, len(rmc_v))) - np.median(gerador.choice(resto_v, len(resto_v)))
+        for _ in range(repeticoes)
+    ])
+    ic_inf, ic_sup = np.percentile(boot, [2.5, 97.5])
     resultado = pd.DataFrame([{
         "mediana_cagr_rmc": round(float(np.median(valores[marca])), 2),
         "mediana_cagr_resto": round(float(np.median(valores[~marca])), 2),
         "diferenca_pp": round(float(real), 2),
         "repeticoes": repeticoes,
         "p_valor": round(float(p), 4),
+        "ic95_inf_pp": round(float(ic_inf), 2),
+        "ic95_sup_pp": round(float(ic_sup), 2),
     }])
     resultado.to_csv(RESULTADOS / "teste_permutacao.csv", index=False, encoding="utf-8-sig")
     print("\nTeste de permutação (CAGR nominal, RMC x resto do estado)")
@@ -391,38 +400,41 @@ def calcular_numeros(r, teste):
         "mediana_cagr_resto": br(teste["mediana_cagr_resto"], 2),
         "dif_cagr": br(teste["diferenca_pp"], 2),
         "p_valor": br(teste["p_valor"], 3),
+        "ic95_inf": br(teste["ic95_inf_pp"], 2),
+        "ic95_sup": br(teste["ic95_sup_pp"], 2),
         "repeticoes": br(teste["repeticoes"], 0),
     }
     significativo = teste["p_valor"] < 0.05
 
     conclusoes = [
-        f"Concentração: em {t['ano_fim']}, Campinas e Paulínia geraram {t['top2_pct']}% do PIB da Região "
+        f"Em {t['ano_fim']}, Campinas e Paulínia geraram {t['top2_pct']}% do PIB da Região "
         f"Metropolitana de Campinas ({t['pib_rmc']}), com {t['top2_pop_pct']}% dos moradores. Paulínia sozinha tem "
         f"{t['paulinia_pct']}% do PIB e {t['paulinia_pop_pct']}% da população; os 6 maiores municípios somam "
         f"{t['top6_pct']}%.",
-        f"Peso no estado: os 20 municípios da RMC passaram de {t['pct_rmc_sp_ini']}% do PIB paulista em "
+        f"Os 20 municípios da RMC passaram de {t['pct_rmc_sp_ini']}% do PIB paulista em "
         f"{t['ano_ini']} para {t['pct_rmc_sp_fim']}% em {t['ano_fim']} (pico de {t['pct_rmc_sp_max']}% em "
         f"{t['ano_rmc_sp_max']}). O PIB da região cresceu {t['cagr_rmc']}% ao ano, contra {t['cagr_resto']}% no "
         f"resto do estado (valores nominais).",
-        f"Quem puxou: Paulínia respondeu por {t['paulinia_aumento_pct']}% do aumento do PIB da RMC desde "
+        f"Paulínia respondeu por {t['paulinia_aumento_pct']}% do aumento do PIB da RMC desde "
         f"{t['ano_ini']}, quase o mesmo que Campinas ({t['campinas_aumento_pct']}%), e sua parte no PIB da região "
         f"foi de {t['paulinia_pct_2010']}% para {t['paulinia_pct']}%. A de Campinas caiu de {t['campinas_pct_2010']}% "
-        f"para {t['campinas_pct']}%. Depender de poucos setores tem outro lado: em {t['ano_fim']}, o PIB nominal "
+        f"para {t['campinas_pct']}%. Em {t['ano_fim']}, o PIB nominal "
         f"de Paulínia caiu {t['paulinia_cresc_2023'].lstrip('-')}%.",
-        f"Ranking do estado: Paulínia subiu do {t['paulinia_ini']}º para o {t['paulinia_fim']}º lugar e "
+        f"No ranking do estado, Paulínia subiu do {t['paulinia_ini']}º para o {t['paulinia_fim']}º lugar e "
         f"{t['grande_nome']} do {t['grande_ini']}º para o {t['grande_fim']}º. O maior salto da RMC foi de "
         f"{t['sobe_nome']} (+{t['sobe_pos']} posições, do {t['sobe_ini']}º para o {t['sobe_fim']}º); a maior queda da RMC, "
         f"de {t['desce_nome']} ({t['desce_ini']}º para {t['desce_fim']}º). Campinas manteve o {t['campinas_pos']}º lugar.",
-        f"Riqueza por morador: no Censo 2022, {t['quartil1_rmc']} dos 20 municípios da RMC estão no quartil de maior "
+        f"No Censo 2022, {t['quartil1_rmc']} dos 20 municípios da RMC estão no quartil de maior "
         f"PIB per capita do estado. Paulínia tem o {t['paulinia_pc_pos']}º maior do estado ({t['paulinia_pc']} por "
         f"habitante); Campinas fica em {t['campinas_pc_pos']}º ({t['campinas_pc']}). O PIB per capita mede o que é "
         f"produzido no território; a renda de quem mora lá pode ser bem diferente.",
-        f"Setores ({t['ano_setor']}): a indústria é {t['industria_rmc']}% do valor adicionado da RMC, contra "
-        f"{t['industria_sp']}% no estado. Em Paulínia chega a {t['industria_paulinia']}%; em Campinas, serviços são "
+        f"Em {t['ano_setor']}, a indústria era {t['industria_rmc']}% do valor adicionado da RMC, contra "
+        f"{t['industria_sp']}% no estado. Em Paulínia chegava a {t['industria_paulinia']}%; em Campinas, serviços eram "
         f"{t['servicos_campinas']}%.",
-        f"Teste estatístico: a mediana do crescimento anual (CAGR nominal {t['ano_ini']}-{t['ano_fim']}) foi "
+        f"A mediana do crescimento anual (CAGR nominal {t['ano_ini']}-{t['ano_fim']}) foi "
         f"{t['mediana_cagr_rmc']}% nos municípios da RMC e {t['mediana_cagr_resto']}% no resto do estado. Num teste "
-        f"de permutação com {t['repeticoes']} sorteios, o p-valor foi {t['p_valor']}: "
+        f"de permutação com {t['repeticoes']} sorteios, o p-valor foi {t['p_valor']} (intervalo de 95% da diferença, por bootstrap: "
+        f"{t['ic95_inf']} a {t['ic95_sup']} ponto percentual): "
         + ("uma diferença assim dificilmente sairia do acaso." if significativo else
            "não há evidência de que o município típico da RMC tenha crescido mais que o do resto do estado (teste unilateral)."),
     ]
