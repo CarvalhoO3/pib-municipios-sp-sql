@@ -2,7 +2,11 @@
 
 Português | [English](README.en.md)
 
+A pergunta que eu quis responder: o PIB da região de Campinas cresce espalhado pelos 20 municípios ou depende de poucos? Depende de poucos.
+
 Em <!--n:ano_fim-->2023<!--/n-->, Campinas e Paulínia geraram <!--n:top2_pct-->48,1<!--/n-->% do PIB dos 20 municípios da Região Metropolitana de Campinas (RMC), onde moram <!--n:top2_pop_pct-->39,3<!--/n-->% dos habitantes. Paulínia, com <!--n:paulinia_pop_pct-->3,5<!--/n-->% da população, responde sozinha por <!--n:paulinia_pct-->20,3<!--/n-->% do PIB da região e por <!--n:paulinia_aumento_pct-->24,3<!--/n-->% de tudo que ele aumentou desde 2010. No mesmo período a RMC foi de <!--n:pct_rmc_sp_ini-->8,66<!--/n-->% para <!--n:pct_rmc_sp_fim-->9,59<!--/n-->% do PIB paulista.
+
+Quando a comparação é feita município a município, a região deixa de se destacar. A mediana do crescimento anual nos 20 municípios da RMC ficou <!--n:dif_cagr-->0,15<!--/n--> ponto acima da do resto do estado, com intervalo de 95% de <!--n:ic95_inf-->-1,43<!--/n--> a <!--n:ic95_sup-->1,35<!--/n--> ponto e p = <!--n:p_valor-->0,408<!--/n--> num teste de permutação unilateral. Campinas respondeu por <!--n:campinas_aumento_pct-->24,6<!--/n-->% do aumento desde 2010, quase o mesmo que Paulínia.
 
 Os números saem de um pipeline que eu montei do zero: baixa a tabela do IBGE, confere com 11 regras, grava num banco SQLite com chaves e responde as perguntas com 9 consultas em SQL. O ranking de todos os municípios, com filtro por ano e região, busca por nome e composição por setor, está no [painel](https://carvalhoo3.github.io/pib-municipios-sp-sql/painel.html).
 
@@ -209,7 +213,7 @@ O bloco abaixo é escrito pelo `analise.py` a partir de `resultados/numeros.json
 
 O PIB somado da região cresceu <!--n:cagr_rmc-->8,66<!--/n-->% ao ano, contra <!--n:cagr_resto-->7,73<!--/n-->% no resto do estado. Só que boa parte disso vem de Paulínia, então eu quis saber se o município típico da RMC também cresceu mais. Comparei a mediana do CAGR nominal de 2010 a 2023 dos 20 municípios da RMC (<!--n:mediana_cagr_rmc-->9,03<!--/n-->%) com a dos outros 625 (<!--n:mediana_cagr_resto-->8,88<!--/n-->%), uma diferença de <!--n:dif_cagr-->0,15<!--/n--> ponto.
 
-Para ver se essa diferença sai do acaso, fiz um teste de permutação: sorteei <!--n:repeticoes-->20.000<!--/n--> vezes 20 municípios quaisquer entre os 645, chamei esse grupo de "RMC" e contei em quantos sorteios a diferença das medianas ficou igual ou maior que a real. O p-valor unilateral foi <!--n:p_valor-->0,408<!--/n-->. Uma diferença desse tamanho aparece com frequência em grupos sorteados, então os dados não mostram que o município típico da RMC cresceu mais. Para ter a ordem de grandeza, reamostrei cada grupo <!--n:repeticoes-->20.000<!--/n--> vezes (bootstrap): o intervalo de 95% da diferença das medianas vai de <!--n:ic95_inf-->-1,43<!--/n--> a <!--n:ic95_sup-->1,35<!--/n--> ponto percentual ao ano e inclui o zero. A mediana também evita que um caso como Paulínia, com CAGR de <!--n:paulinia_cagr-->12,72<!--/n-->%, decida a comparação sozinho. O resultado está em [`resultados/teste_permutacao.csv`](resultados/teste_permutacao.csv).
+Para ver se essa diferença sai do acaso, escolhi um teste de permutação em vez de um teste t, porque um dos grupos tem só 20 municípios e eu não queria supor que o crescimento segue uma distribuição normal. Sorteei <!--n:repeticoes-->20.000<!--/n--> vezes 20 municípios quaisquer entre os 645, chamei esse grupo de "RMC" e contei em quantos sorteios a diferença das medianas ficou igual ou maior que a real. O p-valor unilateral foi <!--n:p_valor-->0,408<!--/n-->. Uma diferença desse tamanho aparece com frequência em grupos sorteados, então os dados não mostram que o município típico da RMC cresceu mais. Para ter a ordem de grandeza, reamostrei cada grupo <!--n:repeticoes-->20.000<!--/n--> vezes (bootstrap): o intervalo de 95% da diferença das medianas vai de <!--n:ic95_inf-->-1,43<!--/n--> a <!--n:ic95_sup-->1,35<!--/n--> ponto percentual ao ano e inclui o zero. A mediana também evita que um caso como Paulínia, com CAGR de <!--n:paulinia_cagr-->12,72<!--/n-->%, decida a comparação sozinho. O resultado está em [`resultados/teste_permutacao.csv`](resultados/teste_permutacao.csv).
 
 ## Onde estes números enganam
 
@@ -219,6 +223,12 @@ Para ver se essa diferença sai do acaso, fiz um teste de permutação: sorteei 
 - Na concentração de 2023 a população é a do Censo 2022, a contagem mais próxima.
 - `RANK()` dá a mesma posição a valores iguais e pula a seguinte. A conferência achou 3 empates exatos de PIB entre municípios pequenos, nenhum na RMC.
 
+## Próxima versão do pipeline
+
+- Crescimento real. Hoje a tabela 5938 entra só a preços correntes. Eu passaria o PIB por um deflator (o implícito do PIB estadual, das Contas Regionais) e rodaria o teste de permutação de novo para ver se a conclusão sobre o município típico se mantém.
+- Transformar as 11 regras de conferência em testes automáticos que rodem a cada mudança no código. Hoje elas só valem quando alguém roda o `analise.py`.
+- Quando o IBGE publicar 2024 e a nova série com setores, basta apagar `dados/` e rodar de novo. Quero conferir se a queda de Paulínia em 2023 continua e de qual setor ela veio.
+
 ## Rodar
 
 ```
@@ -226,6 +236,6 @@ python -m pip install -r requirements.txt
 python -I analise.py
 ```
 
-Na primeira vez o script baixa os dados para `dados/`; para baixar de novo, apague a pasta. Ele gera `resultados/`, `graficos/`, `painel.html` (a partir de `painel_modelo.html`) e reescreve as tabelas, as conclusões e os números marcados deste README, para o texto não ficar diferente de `resultados/numeros.json`. Se aparecer "No module named pandas", use um ambiente virtual. Para só montar e conferir o banco: `python -I ingestao.py`.
+Na primeira vez o script baixa os dados para `dados/`; para baixar de novo, apague a pasta. Ele gera `resultados/`, `graficos/`, `painel.html` (a partir de `painel_modelo.html`) e reescreve as tabelas, as conclusões e os números marcados deste README, para o texto não ficar diferente de `resultados/numeros.json`. Para só montar e conferir o banco: `python -I ingestao.py`.
 
-Feito com SQLite, Python (pandas, numpy, requests, matplotlib) e HTML/CSS/JavaScript sem biblioteca de gráficos.
+Feito com SQLite, Python (pandas, numpy, requests, matplotlib) e HTML/CSS/JavaScript sem biblioteca de gráficos. O código está sob a [licença MIT](LICENSE); os dados são do IBGE, com a licença descrita em "Ingestão".

@@ -37,16 +37,17 @@ PASTA = Path(__file__).resolve().parent
 SQL = PASTA / "sql"
 GRAFICOS = PASTA / "graficos"
 
-# identidade do portfólio
-PAPEL = "#F7F8F5"
-TINTA = "#18202D"
-GRAFITE = "#475163"
-COBALTO = "#2B45D8"
-MARCA_TEXTO = "#F2C230"
-CINZA = "#7D8696"
+# identidade deste projeto (a mesma do painel_modelo.html)
+PAPEL = "#EEF2F1"
+TINTA = "#0B2733"
+GRAFITE = "#43575E"
+COBALTO = "#0D6B78"  # petróleo: municípios da RMC
+MARCA_TEXTO = "#E0663A"  # coral: Campinas e Paulínia
+CINZA = "#7E8D93"
+CINZA_CLARO = "#BFCBC8"
 # setores: ordem fixa, paleta conferida com o validador da skill dataviz
 SETORES = ["Agropecuária", "Indústria", "Serviços", "Administração pública"]
-CORES_SETOR = ["#3E9A5A", "#2B45D8", "#D0782A", "#8E5BB5"]
+CORES_SETOR = ["#437A32", "#0D6B78", "#A85E22", "#7A5AA6"]
 
 plt.rcParams.update({
     "font.size": 11,
@@ -153,7 +154,7 @@ def grafico_concentracao(conc):
     y = np.arange(len(df))
     cores = [MARCA_TEXTO if p <= 2 else COBALTO for p in df["posicao"]]
     ax.barh(y + 0.19, df["pct_pib_rmc"], height=0.38, color=cores, label="parte do PIB da RMC (2023)")
-    ax.barh(y - 0.19, df["pct_pop_rmc"], height=0.38, color="#C5CBC0", label="parte da população (Censo 2022)")
+    ax.barh(y - 0.19, df["pct_pop_rmc"], height=0.38, color=CINZA_CLARO, label="parte da população (Censo 2022)")
     for yi, (pib, pop) in enumerate(zip(df["pct_pib_rmc"], df["pct_pop_rmc"])):
         ax.text(pib + 0.4, yi + 0.19, f"{br(pib)}%", va="center", fontsize=8.5, fontweight="bold")
         ax.text(pop + 0.4, yi - 0.19, f"{br(pop)}%", va="center", fontsize=8, color=GRAFITE)
@@ -273,19 +274,19 @@ def grafico_media_movel(mm):
 
 def imagem_linkedin(t, conc):
     """Imagem 1080x1350 para o post: número grande, o gráfico que prova e a assinatura."""
-    fig = plt.figure(figsize=(7.2, 9), dpi=150, facecolor="#ECEEE9")
+    fig = plt.figure(figsize=(7.2, 9), dpi=150, facecolor=PAPEL)
     fig.text(0.07, 0.94, "PIB DOS MUNICÍPIOS · IBGE · 2023", fontsize=11, color=GRAFITE, fontweight="bold")
     fig.text(0.07, 0.80, f"{t['top2_pct']}%", fontsize=74, fontweight="bold", color=TINTA)
     fig.text(0.07, 0.725, "do PIB da Região Metropolitana de Campinas\nsai de 2 dos seus 20 municípios:",
              fontsize=15, color=TINTA, linespacing=1.35)
     fig.text(0.07, 0.685, f"Campinas ({t['campinas_pct']}%) e Paulínia ({t['paulinia_pct']}%).",
              fontsize=15, color=TINTA, fontweight="bold")
-    ax = fig.add_axes([0.30, 0.12, 0.62, 0.48], facecolor="#ECEEE9")
+    ax = fig.add_axes([0.30, 0.12, 0.62, 0.48], facecolor=PAPEL)
     df = conc.head(10).iloc[::-1]
     y = np.arange(len(df))
     cores = [MARCA_TEXTO if p <= 2 else COBALTO for p in df["posicao"]]
     ax.barh(y + 0.2, df["pct_pib_rmc"], height=0.4, color=cores)
-    ax.barh(y - 0.2, df["pct_pop_rmc"], height=0.4, color="#B9C0B4")
+    ax.barh(y - 0.2, df["pct_pop_rmc"], height=0.4, color=CINZA_CLARO)
     for yi, (pib, pop) in enumerate(zip(df["pct_pib_rmc"], df["pct_pop_rmc"])):
         ax.text(pib + 0.6, yi + 0.2, f"{br(pib)}%", va="center", fontsize=10, fontweight="bold", color=TINTA)
         ax.text(pop + 0.6, yi - 0.2, f"{br(pop)}%", va="center", fontsize=9, color=GRAFITE)
@@ -296,8 +297,8 @@ def imagem_linkedin(t, conc):
     for lado in ("bottom", "left"):
         ax.spines[lado].set_visible(False)
     ax.tick_params(axis="y", length=0)
-    fig.text(0.07, 0.645, "■ parte do PIB da RMC (os 2 maiores em amarelo)", fontsize=10.5, color=COBALTO)
-    fig.text(0.07, 0.62, "■ parte da população (Censo 2022)", fontsize=10.5, color="#6F776B")
+    fig.text(0.07, 0.645, "■ parte do PIB da RMC (os 2 maiores em coral)", fontsize=10.5, color=COBALTO)
+    fig.text(0.07, 0.62, "■ parte da população (Censo 2022)", fontsize=10.5, color=GRAFITE)
     fig.text(0.07, 0.07, "Luan Carvalho · github.com/CarvalhoO3/pib-municipios-sp-sql", fontsize=11.5,
              color=TINTA, fontweight="bold")
     fig.text(0.07, 0.045, "SQL com funções de janela (SQLite) · Python · dados do IBGE", fontsize=10, color=GRAFITE)

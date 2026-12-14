@@ -5,29 +5,30 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PIB dos municípios de SP: onde está a riqueza da região de Campinas | Luan Carvalho</title>
 <meta name="description" content="Painel com o PIB dos 645 municípios de São Paulo de $ano_ini a $ano_fim (IBGE): ranking, concentração na Região Metropolitana de Campinas, crescimento e setores.">
-<meta name="theme-color" content="#ECEEE9">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='16' width='6' height='12' fill='%2318202D'/%3E%3Crect x='13' y='9' width='6' height='19' fill='%23F2C230'/%3E%3Crect x='22' y='4' width='6' height='24' fill='%2318202D'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#EEF2F1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='16' width='6' height='12' fill='%230B2733'/%3E%3Crect x='13' y='9' width='6' height='19' fill='%23E0663A'/%3E%3Crect x='22' y='4' width='6' height='24' fill='%230B2733'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@400..700&family=Red+Hat+Mono:wght@400..700&display=swap">
 <style>
-/* Mesma família visual do portfólio (carvalhoo3.github.io): papel frio, tinta grafite,
-   cobalto para ação e marca-texto amarelo só no dado que importa.
-   Detalhe próprio deste painel: a régua dupla "PIB x moradores" da RMC. */
+/* Identidade deste painel: papel frio esverdeado, tinta petróleo, petróleo médio para
+   a RMC e coral só para Campinas e Paulínia. Números e rótulos de consulta em fonte mono,
+   porque cada seção nasce de um arquivo da pasta sql/. Assinatura: a régua dupla "PIB x moradores". */
 :root {
-  --papel: #ECEEE9;
-  --papel-2: #E1E5DE;
-  --folha: #F7F8F5;
-  --tinta: #18202D;
-  --grafite: #475163;
-  --linha: rgba(24, 32, 45, 0.16);
-  --linha-forte: rgba(24, 32, 45, 0.32);
-  --cobalto: #2B45D8;
-  --cobalto-escuro: #1F34AE;
-  --marca-texto: #F2C230;
-  --abaixo: #7D8696;
+  --papel: #EEF2F1;
+  --papel-2: #DFE7E5;
+  --folha: #FAFCFB;
+  --tinta: #0B2733;
+  --grafite: #43575E;
+  --linha: rgba(11, 39, 51, 0.15);
+  --linha-forte: rgba(11, 39, 51, 0.32);
+  --cobalto: #0D6B78;
+  --cobalto-escuro: #084F59;
+  --marca-texto: #E0663A;
+  --abaixo: #7E8D93;
 
-  --fonte: "Schibsted Grotesk", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --fonte: "Red Hat Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono: "Red Hat Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
   --texto: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
   --pequeno: 0.875rem;
   --mini: 0.8125rem;
@@ -89,7 +90,7 @@ p { margin: 0 0 1em; max-width: 64ch; text-wrap: pretty; }
 .topo h1 { font-size: var(--display); letter-spacing: -0.045em; line-height: 0.98; max-width: 20ch; margin-bottom: 1.1rem; }
 .lide { font-size: clamp(1.0625rem, 0.95rem + 0.6vw, 1.3125rem); line-height: 1.45; max-width: 52ch; }
 .grifo {
-  background: linear-gradient(transparent 58%, var(--marca-texto) 58%, var(--marca-texto) 92%, transparent 92%);
+  background: linear-gradient(transparent 60%, color-mix(in srgb, var(--marca-texto) 34%, transparent) 60%, color-mix(in srgb, var(--marca-texto) 34%, transparent) 96%, transparent 96%);
   padding: 0 0.06em; -webkit-box-decoration-break: clone; box-decoration-break: clone;
 }
 
@@ -100,7 +101,7 @@ p { margin: 0 0 1em; max-width: 64ch; text-wrap: pretty; }
 .faixa > span { display: block; height: 100%; }
 .p-resolveu { background: var(--marca-texto); }
 .p-nao { background: var(--tinta); }
-.p-silencio { background: repeating-linear-gradient(135deg, var(--papel-2) 0 6px, #C5CBC0 6px 8px); box-shadow: inset 0 0 0 1px var(--linha); }
+.p-silencio { background: repeating-linear-gradient(135deg, var(--papel-2) 0 6px, #BFCBC8 6px 8px); box-shadow: inset 0 0 0 1px var(--linha); }
 @keyframes crescer { from { transform: scaleX(0); } to { transform: none; } }
 .faixa-legenda { display: grid; gap: 0.75rem 1.5rem; margin: 1rem 0 0; padding: 0; list-style: none; }
 .faixa-legenda li { display: grid; grid-template-columns: 0.9rem 1fr; gap: 0.6rem; align-items: start; font-size: var(--pequeno); color: var(--grafite); line-height: 1.4; }
@@ -201,7 +202,7 @@ button.barra { cursor: pointer; }
 .dica {
   position: fixed; z-index: 40; left: 0; top: 0; pointer-events: none; max-width: min(18rem, calc(100vw - 2rem));
   padding: 0.6rem 0.75rem; border-radius: var(--raio); background: var(--tinta); color: var(--papel);
-  font-size: var(--mini); line-height: 1.45; box-shadow: 0 8px 24px rgba(24, 32, 45, 0.22);
+  font-size: var(--mini); line-height: 1.45; box-shadow: 0 8px 24px rgba(11, 39, 51, 0.22);
   opacity: 0; transition: opacity 120ms;
 }
 .dica.visivel { opacity: 1; }
@@ -279,6 +280,12 @@ details.ver-tabela summary:hover { text-decoration: underline; }
 }
 
 /* ---------- Próprio deste painel ---------- */
+/* fonte mono nos números e no nome do arquivo SQL de cada seção */
+.ind-valor, .c-valor, .barra-valor, td.num, .regua-legenda b, .faixa-legenda b, .sobrelinha, .secao-cabeca .num { font-family: var(--mono); }
+.ind-valor { letter-spacing: -0.03em; font-weight: 650; }
+.sobrelinha, .secao-cabeca .num { letter-spacing: 0; font-weight: 600; }
+.sobrelinha span { color: var(--cobalto-escuro); }
+.secao-cabeca .num { color: var(--cobalto-escuro); }
 /* Assinatura: régua dupla. Mesma ordem de municípios nas duas faixas; os dois
    maiores em marca-texto. Paulínia encolhe de uma faixa para a outra. */
 .regua { margin: 2.25rem 0 0; padding: clamp(1.25rem, 1rem + 1.5vw, 2rem); background: var(--folha); border: 1px solid var(--linha); border-radius: var(--raio); }
@@ -288,11 +295,13 @@ details.ver-tabela summary:hover { text-decoration: underline; }
 .tira-rotulo span { font-weight: 450; color: var(--grafite); }
 .tira { display: flex; gap: 2px; height: 3rem; border-radius: 4px; overflow: hidden; transform-origin: left; animation: crescer 900ms var(--saida) both; }
 .tira + .tira { animation-delay: 120ms; }
-.tira > span { position: relative; display: block; min-width: 2px; height: 100%; background: #B9C3EE; outline: none; }
-.tira > span:nth-child(even) { background: #9DABE8; }
+.tira > span { position: relative; display: block; min-width: 2px; height: 100%; background: #A9CDD1; outline: none; }
+.tira > span:nth-child(even) { background: #8DBCC2; }
 .tira > span.top { background: var(--marca-texto); }
 .tira > span:hover, .tira > span:focus-visible { filter: brightness(0.88); box-shadow: inset 0 0 0 2px var(--tinta); }
 .tira > span b { position: absolute; left: 0.5rem; top: 50%; transform: translateY(-50%); font-size: var(--mini); font-weight: 700; white-space: nowrap; pointer-events: none; }
+/* no celular os pedaços ficam estreitos demais para o rótulo; os números estão na legenda logo abaixo */
+@media (max-width: 40rem) { .tira > span b { display: none; } }
 .regua-legenda { display: grid; gap: 0.75rem 1.5rem; margin: 1.1rem 0 0; padding: 1rem 0 0; list-style: none; border-top: 1px solid var(--linha); }
 .regua-legenda li { font-size: var(--pequeno); color: var(--grafite); line-height: 1.4; }
 .regua-legenda b { display: block; font-size: 1.375rem; color: var(--tinta); letter-spacing: -0.02em; line-height: 1.15; }
@@ -316,7 +325,7 @@ tr.da-rmc td.nome { font-weight: 650; }
 .linha-svg .serie { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .linha-svg .ponto { stroke: var(--folha); stroke-width: 2; }
 .linha-svg .alvo { fill: transparent; cursor: default; }
-.linha-svg .alvo:focus-visible { outline: none; fill: rgba(43, 69, 216, 0.08); }
+.linha-svg .alvo:focus-visible { outline: none; fill: rgba(13, 107, 120, 0.08); }
 .linha-svg .rotulo-serie { font-size: 12px; font-weight: 700; font-family: var(--fonte); }
 .linha-svg .rotulo-valor { font-size: 11px; font-weight: 700; fill: var(--tinta); font-family: var(--fonte); }
 
@@ -346,7 +355,7 @@ details.ver-tabela img { margin-top: 0.75rem; }
 
 <header class="cabecalho">
   <a class="marca" href="https://carvalhoo3.github.io/" aria-label="Luan Carvalho, voltar ao portfólio">
-    <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="16" width="6" height="12" fill="currentColor"/><rect x="13" y="9" width="6" height="19" fill="#F2C230"/><rect x="22" y="4" width="6" height="24" fill="currentColor"/></svg>
+    <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="16" width="6" height="12" fill="currentColor"/><rect x="13" y="9" width="6" height="19" fill="#E0663A"/><rect x="22" y="4" width="6" height="24" fill="currentColor"/></svg>
     <span>Luan Carvalho <small>· portfólio</small></span>
   </a>
   <nav aria-label="Seções do painel">
@@ -354,7 +363,7 @@ details.ver-tabela img { margin-top: 0.75rem; }
       <li class="nav-secao"><a href="#concentracao">Concentração</a></li>
       <li class="nav-secao"><a href="#ranking">Ranking</a></li>
       <li class="nav-secao"><a href="#setores">Setores</a></li>
-      <li class="nav-secao"><a href="#como-foi-feito">Como foi feito</a></li>
+      <li class="nav-secao"><a href="#como-foi-feito">Pipeline</a></li>
       <li><a href="https://github.com/CarvalhoO3/pib-municipios-sp-sql">Código</a></li>
     </ul>
   </nav>
@@ -362,7 +371,7 @@ details.ver-tabela img { margin-top: 0.75rem; }
 
 <main id="conteudo" class="miolo">
   <section class="topo" aria-labelledby="titulo">
-    <p class="sobrelinha">Análise de dados · PIB dos Municípios (IBGE) · $ano_ini a $ano_fim</p>
+    <p class="sobrelinha">IBGE SIDRA 5938 <span aria-hidden="true">→</span><span class="so-leitor">para</span> SQLite <span aria-hidden="true">→</span><span class="so-leitor">para</span> 9 consultas · $ano_ini a $ano_fim</p>
     <h1 id="titulo">Onde está a riqueza da região de Campinas</h1>
     <p class="lide">Os 20 municípios da Região Metropolitana de Campinas produziram $pib_rmc em $ano_fim. <span class="grifo">Campinas e Paulínia geram $top2_pct% desse PIB</span>, com $top2_pop_pct% dos moradores.</p>
 
@@ -386,7 +395,7 @@ details.ver-tabela img { margin-top: 0.75rem; }
 
   <section class="secao" id="concentracao" aria-labelledby="s1">
     <div class="secao-cabeca">
-      <span class="num">Pergunta 1</span>
+      <span class="num">sql/03_concentracao_rmc.sql</span>
       <h2 id="s1">Onde a riqueza da região está concentrada?</h2>
       <p class="resposta">Em dois municípios: <strong>Campinas ($campinas_pct%) e Paulínia ($paulinia_pct%)</strong> somam $top2_pct% do PIB da RMC em $ano_fim.</p>
       <p class="apoio">Desde $ano_ini, a parte de Paulínia subiu de $paulinia_pct_2010% para $paulinia_pct%, e a de Campinas caiu de $campinas_pct_2010% para $campinas_pct%. Paulínia respondeu por $paulinia_aumento_pct% do aumento do PIB da região.</p>
@@ -409,7 +418,7 @@ details.ver-tabela img { margin-top: 0.75rem; }
 
   <section class="secao" id="ranking" aria-labelledby="s2">
     <div class="secao-cabeca">
-      <span class="num">Pergunta 2</span>
+      <span class="num">sql/01_ranking_por_ano.sql + 06</span>
       <h2 id="s2">Quem mais cresceu e subiu no ranking de SP?</h2>
       <p class="resposta">Entre os grandes da região, <strong>$grande_nome subiu $grande_pos posições</strong> ($grande_iniº para $grande_fimº) e Paulínia $paulinia_iniº para $paulinia_fimº. O maior salto da RMC foi de $sobe_nome: +$sobe_pos posições.</p>
       <p class="apoio">A maior queda da RMC foi de $desce_nome ($desce_iniº para $desce_fimº). Escolha o ano e a região, ou busque um município: a última coluna mostra quantas posições ele ganhou ou perdeu desde $ano_ini.</p>
@@ -464,10 +473,10 @@ details.ver-tabela img { margin-top: 0.75rem; }
 
   <section class="secao" id="crescimento" aria-labelledby="s3">
     <div class="secao-cabeca">
-      <span class="num">Pergunta 3</span>
+      <span class="num">sql/02 + teste de permutação</span>
       <h2 id="s3">A região cresce mais que o resto do estado?</h2>
       <p class="resposta">No total, sim: a RMC passou de <strong>$pct_rmc_sp_ini% para $pct_rmc_sp_fim%</strong> do PIB paulista, crescendo $cagr_rmc% ao ano contra $cagr_resto% do resto do estado.</p>
-      <p class="apoio">Município a município, não há evidência de crescimento maior: a mediana do crescimento anual foi $mediana_cagr_rmc% na RMC e $mediana_cagr_resto% fora dela, e um teste de permutação unilateral deu p = $p_valor. Paulínia sozinha respondeu por $paulinia_aumento_pct% do aumento do PIB da região.</p>
+      <p class="apoio">Município a município, não há evidência de crescimento maior: a mediana do crescimento anual foi $mediana_cagr_rmc% na RMC e $mediana_cagr_resto% fora dela, e um teste de permutação unilateral deu p = $p_valor. O intervalo de 95% da diferença vai de $ic95_inf a $ic95_sup ponto por ano e inclui o zero. Paulínia sozinha respondeu por $paulinia_aumento_pct% do aumento do PIB da região.</p>
     </div>
     <div class="painel">
       <div class="painel-topo so-com-js">
@@ -486,7 +495,7 @@ details.ver-tabela img { margin-top: 0.75rem; }
 
   <section class="secao" id="setores" aria-labelledby="s4">
     <div class="secao-cabeca">
-      <span class="num">Pergunta 4</span>
+      <span class="num">sql/07_composicao_setorial.sql</span>
       <h2 id="s4">Do que é feita essa riqueza?</h2>
       <p class="resposta">De mais indústria que no estado: <strong>$industria_rmc% do valor adicionado da RMC</strong> vem da indústria, contra $industria_sp% em SP ($ano_setor).</p>
       <p class="apoio">Em Paulínia a indústria chega a $industria_paulinia%; em Campinas, os serviços são $servicos_campinas%. O IBGE publicou a divisão por setor até $ano_setor; para 2022 e 2023 saiu só o PIB total.</p>
@@ -513,8 +522,8 @@ details.ver-tabela img { margin-top: 0.75rem; }
 
   <section class="secao" id="recomendacao" aria-labelledby="s5">
     <div class="secao-cabeca">
-      <span class="num">Para o negócio</span>
-      <h2 id="s5">O que eu faria com isso</h2>
+      <span class="num">Leitura para planejamento</span>
+      <h2 id="s5">Como eu usaria estes números</h2>
       <p class="apoio">Leituras de dados históricos, para quem planeja vendas, expansão ou política regional.</p>
     </div>
     <ol class="recomendacoes">
@@ -526,8 +535,8 @@ details.ver-tabela img { margin-top: 0.75rem; }
 
   <section class="secao" id="como-foi-feito" aria-labelledby="s6">
     <div class="secao-cabeca">
-      <span class="num">Método</span>
-      <h2 id="s6">Como foi feito</h2>
+      <span class="num">ingestao.py + analise.py</span>
+      <h2 id="s6">Do IBGE até esta página</h2>
       <p class="apoio">Os números desta página saem dos arquivos em resultados/, gerados por consultas SQL com funções de janela que o analise.py roda.</p>
     </div>
     <div>
@@ -537,7 +546,7 @@ details.ver-tabela img { margin-top: 0.75rem; }
         <div><dt>Pipeline</dt><dd>API do IBGE → JSON bruto guardado → 11 regras de conferência (por exemplo: setores somam o valor adicionado; municípios somam o PIB do estado) → SQLite → 9 consultas SQL → gráficos e esta página. Tudo roda com um comando.</dd></div>
         <div><dt>Período</dt><dd>PIB de $ano_ini a $ano_fim (último ano publicado). Setores até $ano_setor. PIB por morador só em 2010 e 2022, anos de Censo.</dd></div>
         <div><dt>Cuidados</dt><dd>Valores nominais, sem descontar a inflação. A RMC usa os 20 municípios atuais em todos os anos (Morungaba entrou em 2014). PIB por morador mede o que é produzido no território; a renda de quem mora lá pode ser bem diferente.</dd></div>
-        <div><dt>Estatística</dt><dd>Teste de permutação com $repeticoes sorteios: a diferença entre a mediana de crescimento da RMC e a do resto do estado ($dif_cagr ponto percentual) aparece com frequência em grupos sorteados ao acaso (p-valor $p_valor).</dd></div>
+        <div><dt>Estatística</dt><dd>Teste de permutação com $repeticoes sorteios: a diferença entre a mediana de crescimento da RMC e a do resto do estado ($dif_cagr ponto percentual) aparece com frequência em grupos sorteados ao acaso (p-valor $p_valor). Por bootstrap, o intervalo de 95% dessa diferença vai de $ic95_inf a $ic95_sup ponto.</dd></div>
       </dl>
       <div class="acoes">
         <a class="botao botao-principal" href="https://github.com/CarvalhoO3/pib-municipios-sp-sql">Ver o código no GitHub</a>
