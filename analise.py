@@ -1,5 +1,5 @@
 """
-PIB dos municípios de SP: onde a riqueza da Região Metropolitana de Campinas
+PIB dos municípios de SP: onde o PIB da Região Metropolitana de Campinas
 está concentrada e quem mais cresceu e subiu no ranking do estado.
 
 O que faz:
